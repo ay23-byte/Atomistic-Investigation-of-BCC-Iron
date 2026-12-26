@@ -1,0 +1,394 @@
+
+# ----------------------------------------------------------
+# 2. Construct perfect BCC crystal
+# ----------------------------------------------------------
+
+lattice         bcc ${a}
+lattice         bcc 2.865695
+Lattice spacing in x,y,z = 2.865695 2.865695 2.865695
+
+region          box block 0 ${n} 0 ${n} 0 ${n} units lattice
+region          box block 0 6 0 ${n} 0 ${n} units lattice
+region          box block 0 6 0 6 0 ${n} units lattice
+region          box block 0 6 0 6 0 6 units lattice
+
+create_box      1 box
+Created orthogonal box = (0 0 0) to (17.19417 17.19417 17.19417)
+  1 by 1 by 1 MPI processor grid
+create_atoms    1 box
+Created 432 atoms
+  using lattice units in orthogonal box = (0 0 0) to (17.19417 17.19417 17.19417)
+  create_atoms CPU = 0.001 seconds
+
+mass            1 55.845
+
+# ----------------------------------------------------------
+# 3. Interatomic potential
+# ----------------------------------------------------------
+
+pair_style      eam/alloy
+pair_coeff      * * potentials/Fe_Mishin2006.eam.alloy Fe
+
+neighbor        2.0 bin
+neigh_modify    delay 0 every 1 check yes
+
+# ----------------------------------------------------------
+# 4. Thermodynamic settings
+# ----------------------------------------------------------
+
+thermo          100
+thermo_style    custom step atoms pe press vol fmax
+thermo_modify   norm no
+
+# ----------------------------------------------------------
+# 5. Minimize perfect crystal
+# ----------------------------------------------------------
+
+min_style       cg
+
+minimize        1.0e-12 1.0e-8 10000 100000
+Neighbor list info ...
+  update: every = 1 steps, delay = 0 steps, check = yes
+  max neighbors/atom: 2000, page size: 100000
+  master list distance cutoff = 7.673367
+  ghost atom cutoff = 7.673367
+  binsize = 3.8366835, bins = 5 5 5
+  1 neighbor lists, perpetual/occasional/extra = 1 0 0
+  (1) pair eam/alloy, perpetual
+      attributes: half, newton on
+      pair build: half/bin/atomonly/newton
+      stencil: half/bin/3d
+      bin: standard
+Per MPI rank memory allocation (min/avg/max) = 10.74 | 10.74 | 10.74 Mbytes
+   Step        Atoms        PotEng         Press          Volume          Fmax     
+         0         432  -1848.958       1504.3034      5083.2755      7.4662498e-15
+         1         432  -1848.958       1504.3034      5083.2755      7.3760442e-15
+Loop time of 0.001494 on 8 procs for 1 steps with 432 atoms
+
+0.0% CPU use with 1 MPI tasks x 8 OpenMP threads
+
+Minimization stats:
+  Stopping criterion = energy tolerance
+  Energy initial, next-to-last, final = 
+     -1848.95801951376  -1848.95801951376  -1848.95801951376
+  Force two-norm initial, final = 1.2893646e-13 1.2860881e-13
+  Force max component initial, final = 7.4662498e-15 7.3760442e-15
+  Final line search alpha, max atom move = 1 7.3760442e-15
+  Iterations, force evaluations = 1 2
+
+MPI task timing breakdown:
+Section |  min time  |  avg time  |  max time  |%varavg| %total
+---------------------------------------------------------------
+Pair    | 0.001385   | 0.001385   | 0.001385   |   0.0 | 92.70
+Neigh   | 0          | 0          | 0          |   0.0 |  0.00
+Comm    | 2.2e-05    | 2.2e-05    | 2.2e-05    |   0.0 |  1.47
+Output  | 0          | 0          | 0          |   0.0 |  0.00
+Modify  | 0          | 0          | 0          |   0.0 |  0.00
+Other   |            | 8.7e-05    |            |       |  5.82
+
+Nlocal:            432 ave         432 max         432 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Nghost:           2627 ave        2627 max        2627 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Neighs:          36288 ave       36288 max       36288 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+
+Total # of neighbors = 36288
+Ave neighs/atom = 84
+Neighbor list builds = 0
+Dangerous builds = 0
+
+variable N0 equal $(count(all))
+variable N0 equal 432
+variable E0 equal $(pe)
+variable E0 equal -1848.9580195137612009
+
+write_dump all custom outputs/08_perfect_${config}_${n}.dump id type x y z modify sort id
+write_dump all custom outputs/08_perfect_dumbbell100_${n}.dump id type x y z modify sort id
+write_dump all custom outputs/08_perfect_dumbbell100_6.dump id type x y z modify sort id
+
+# ----------------------------------------------------------
+# 6. Central lattice site
+# ----------------------------------------------------------
+
+variable c equal v_n*v_a/2.0
+
+region center sphere ${c} ${c} ${c} 0.2 units box
+region center sphere 8.597085 ${c} ${c} 0.2 units box
+region center sphere 8.597085 8.597085 ${c} 0.2 units box
+region center sphere 8.597085 8.597085 8.597085 0.2 units box
+
+group central region center
+1 atoms in group central
+
+variable Nc equal count(central)
+
+if "${Nc} != 1" then "print ERROR_CENTRAL_ATOM_SELECTION" "quit"
+
+# ----------------------------------------------------------
+# 7. Interstitial geometry parameters
+# ----------------------------------------------------------
+
+# Tetrahedral site
+
+variable tx equal v_c+0.5*v_a
+variable ty equal v_c+0.25*v_a
+
+# Octahedral site
+
+variable ox equal v_c+0.5*v_a
+
+# Dumbbell initial half-separation
+
+variable d equal 0.65
+
+variable d100 equal v_d
+variable d110 equal v_d/sqrt(2.0)
+variable d111 equal v_d/sqrt(3.0)
+
+variable p100 equal v_c+v_d100
+variable p110 equal v_c+v_d110
+variable p111 equal v_c+v_d111
+
+variable m100 equal -v_d100
+variable m110 equal -v_d110
+variable m111 equal -v_d111
+
+# Crowdion initial position and row displacement
+
+variable cr equal v_c+0.25*v_a
+variable near equal v_c+0.5*v_a
+variable shift equal 0.10*v_a
+variable mshift equal -v_shift
+
+# ----------------------------------------------------------
+# 8. Tetrahedral interstitial
+# ----------------------------------------------------------
+
+if "${config} == tetrahedral" then "create_atoms 1 single ${tx} ${ty} ${c} units box"
+
+# ----------------------------------------------------------
+# 9. Octahedral interstitial
+# ----------------------------------------------------------
+
+if "${config} == octahedral" then "create_atoms 1 single ${ox} ${c} ${c} units box"
+
+# ----------------------------------------------------------
+# 10. [100] dumbbell
+# ----------------------------------------------------------
+
+if "${config} == dumbbell100" then "displace_atoms central move ${m100} 0.0 0.0 units box" "create_atoms 1 single ${p100} ${c} ${c} units box"
+displace_atoms central move ${m100} 0.0 0.0 units box
+displace_atoms central move -0.65 0.0 0.0 units box
+Displacing atoms ...
+create_atoms 1 single ${p100} ${c} ${c} units box
+create_atoms 1 single 9.247085 ${c} ${c} units box
+create_atoms 1 single 9.247085 8.597085 ${c} units box
+create_atoms 1 single 9.247085 8.597085 8.597085 units box
+Created 1 atoms
+  using box units in orthogonal box = (0 0 0) to (17.19417 17.19417 17.19417)
+  create_atoms CPU = 0.000 seconds
+
+# ----------------------------------------------------------
+# 11. [110] dumbbell
+# ----------------------------------------------------------
+
+if "${config} == dumbbell110" then "displace_atoms central move ${m110} ${m110} 0.0 units box" "create_atoms 1 single ${p110} ${p110} ${c} units box"
+
+# ----------------------------------------------------------
+# 12. [111] dumbbell
+# ----------------------------------------------------------
+
+if "${config} == dumbbell111" then "displace_atoms central move ${m111} ${m111} ${m111} units box" "create_atoms 1 single ${p111} ${p111} ${p111} units box"
+
+# ----------------------------------------------------------
+# 13. [111] crowdion-like initial configuration
+# ----------------------------------------------------------
+
+region crowd_neighbor sphere ${near} ${near} ${near} 0.2 units box
+region crowd_neighbor sphere 10.0299325 ${near} ${near} 0.2 units box
+region crowd_neighbor sphere 10.0299325 10.0299325 ${near} 0.2 units box
+region crowd_neighbor sphere 10.0299325 10.0299325 10.0299325 0.2 units box
+
+group crowd_atom region crowd_neighbor
+1 atoms in group crowd_atom
+
+if "${config} == crowdion111" then "displace_atoms central move ${mshift} ${mshift} ${mshift} units box" "displace_atoms crowd_atom move ${shift} ${shift} ${shift} units box" "create_atoms 1 single ${cr} ${cr} ${cr} units box"
+
+# ----------------------------------------------------------
+# 14. Validate atom count
+# ----------------------------------------------------------
+
+variable N1 equal $(count(all))
+variable N1 equal 433
+
+variable added equal v_N1-v_N0
+
+if "${added} != 1" then "print ERROR_INTERSTITIAL_COUNT" "quit"
+
+# ----------------------------------------------------------
+# 15. Unrelaxed defective energy
+# ----------------------------------------------------------
+
+run 0
+WARNING: No fixes with time integration, atoms won't move
+For more information see https://docs.lammps.org/err0028 (src/verlet.cpp:60)
+Per MPI rank memory allocation (min/avg/max) = 9.614 | 9.614 | 9.614 Mbytes
+   Step        Atoms        PotEng         Press          Volume          Fmax     
+         1         433   2864.2815      5981885.1      5083.2755      43715.825    
+Loop time of 1e-06 on 8 procs for 0 steps with 433 atoms
+
+0.0% CPU use with 1 MPI tasks x 8 OpenMP threads
+
+MPI task timing breakdown:
+Section |  min time  |  avg time  |  max time  |%varavg| %total
+---------------------------------------------------------------
+Pair    | 0          | 0          | 0          |   0.0 |  0.00
+Neigh   | 0          | 0          | 0          |   0.0 |  0.00
+Comm    | 0          | 0          | 0          |   0.0 |  0.00
+Output  | 0          | 0          | 0          |   0.0 |  0.00
+Modify  | 0          | 0          | 0          |   0.0 |  0.00
+Other   |            | 1e-06      |            |       |100.00
+
+Nlocal:            433 ave         433 max         433 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Nghost:           2627 ave        2627 max        2627 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Neighs:          36449 ave       36449 max       36449 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+
+Total # of neighbors = 36449
+Ave neighs/atom = 84.177829
+Neighbor list builds = 0
+Dangerous builds = 0
+
+variable Eu equal $(pe)
+variable Eu equal 2864.2815426976162598
+
+write_dump all custom outputs/08_unrelaxed_${config}_${n}.dump id type x y z modify sort id
+write_dump all custom outputs/08_unrelaxed_dumbbell100_${n}.dump id type x y z modify sort id
+write_dump all custom outputs/08_unrelaxed_dumbbell100_6.dump id type x y z modify sort id
+
+# ----------------------------------------------------------
+# 16. Relax defective crystal
+# ----------------------------------------------------------
+
+min_style       cg
+
+minimize        1.0e-12 1.0e-8 20000 200000
+Per MPI rank memory allocation (min/avg/max) = 10.74 | 10.74 | 10.74 Mbytes
+   Step        Atoms        PotEng         Press          Volume          Fmax     
+         1         433   2864.2815      5981885.1      5083.2755      43715.825    
+        64         433  -1848.8548      9290.4689      5083.2755      9.4134132e-05
+Loop time of 0.081499 on 8 procs for 63 steps with 433 atoms
+
+95.9% CPU use with 1 MPI tasks x 8 OpenMP threads
+
+Minimization stats:
+  Stopping criterion = energy tolerance
+  Energy initial, next-to-last, final = 
+      2864.28154269762  -1848.85477245248  -1848.85477245299
+  Force two-norm initial, final = 61823.514 0.00022112511
+  Force max component initial, final = 43715.825 9.4134132e-05
+  Final line search alpha, max atom move = 1 9.4134132e-05
+  Iterations, force evaluations = 63 121
+
+MPI task timing breakdown:
+Section |  min time  |  avg time  |  max time  |%varavg| %total
+---------------------------------------------------------------
+Pair    | 0.078886   | 0.078886   | 0.078886   |   0.0 | 96.79
+Neigh   | 0          | 0          | 0          |   0.0 |  0.00
+Comm    | 0.001292   | 0.001292   | 0.001292   |   0.0 |  1.59
+Output  | 0          | 0          | 0          |   0.0 |  0.00
+Modify  | 0          | 0          | 0          |   0.0 |  0.00
+Other   |            | 0.001321   |            |       |  1.62
+
+Nlocal:            433 ave         433 max         433 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Nghost:           2627 ave        2627 max        2627 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Neighs:          36449 ave       36449 max       36449 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+
+Total # of neighbors = 36449
+Ave neighs/atom = 84.177829
+Neighbor list builds = 0
+Dangerous builds = 0
+
+variable Er equal $(pe)
+variable Er equal -1848.8547724529892093
+variable Fmax equal $(fmax)
+variable Fmax equal 9.4134131611304378007e-05
+
+# ----------------------------------------------------------
+# 17. Formation and relaxation energies
+# ----------------------------------------------------------
+
+variable Efu equal v_Eu-(v_N1/v_N0)*v_E0
+
+variable Efr equal v_Er-(v_N1/v_N0)*v_E0
+
+variable Erelax equal v_Eu-v_Er
+
+# ----------------------------------------------------------
+# 18. Save results
+# ----------------------------------------------------------
+
+print "${n},${config},${N0},${N1},${E0},${Eu},${Er},${Efu},${Efr},${Erelax},${Fmax}" append outputs/08_interstitial_results.csv screen no
+
+print "========================================"
+========================================
+print "Configuration = ${config}"
+Configuration = dumbbell100
+print "Supercell size = ${n}"
+Supercell size = 6
+print "Perfect atoms = ${N0}"
+Perfect atoms = 432
+print "Defective atoms = ${N1}"
+Defective atoms = 433
+print "Unrelaxed formation energy = ${Efu} eV"
+Unrelaxed formation energy = 4717.51955762692 eV
+print "Relaxed formation energy = ${Efr} eV"
+Relaxed formation energy = 4.38324247631135 eV
+print "Relaxation energy = ${Erelax} eV"
+Relaxation energy = 4713.13631515061 eV
+print "Maximum residual force = ${Fmax} eV/Angstrom"
+Maximum residual force = 9.41341316113044e-05 eV/Angstrom
+print "========================================"
+========================================
+
+write_dump all custom outputs/08_relaxed_${config}_${n}.dump id type x y z modify sort id
+write_dump all custom outputs/08_relaxed_dumbbell100_${n}.dump id type x y z modify sort id
+write_dump all custom outputs/08_relaxed_dumbbell100_6.dump id type x y z modify sort id
+
+write_data outputs/08_${config}_${n}.data
+write_data outputs/08_dumbbell100_${n}.data
+write_data outputs/08_dumbbell100_6.data
+System init for write_data ...
+
+# ----------------------------------------------------------
+# 19. Next configuration
+# ----------------------------------------------------------
+
+next config
+jump SELF config_loop
+
+clear
+  using 8 OpenMP thread(s) per MPI task
+Loaded 0 plugins from F:\Users\AYUSH\AppData\Local\LAMMPS 30Sep2026 with GUI\plugins
+
+# ----------------------------------------------------------
+# 1. Initialization
+# ----------------------------------------------------------
+
+units           metal
+dimension       3
+boundary        p p p
+atom_style      atomic
+atom_modify     map array
+
+variable a equal 2.865695
+
+log outputs/08_${config}_${n}.log
+log outputs/08_dumbbell110_${n}.log
+log outputs/08_dumbbell110_6.log

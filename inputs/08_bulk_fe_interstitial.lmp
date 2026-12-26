@@ -1,0 +1,254 @@
+# ==========================================================
+# EXPERIMENT 08
+# Self-Interstitial Formation Energy of BCC Iron
+# Six configurations and finite-size convergence
+# ==========================================================
+
+variable n index 6 8 10 12 16
+
+print "size,configuration,Nperfect,Ndefect,Eperfect,Eunrelaxed,Erelaxed,Ef_unrelaxed,Ef_relaxed,Erelax,Fmax" file outputs/08_interstitial_results.csv screen no
+
+label size_loop
+
+variable config index tetrahedral octahedral dumbbell100 dumbbell110 dumbbell111 crowdion111
+
+label config_loop
+
+clear
+
+# ----------------------------------------------------------
+# 1. Initialization
+# ----------------------------------------------------------
+
+units           metal
+dimension       3
+boundary        p p p
+atom_style      atomic
+atom_modify     map array
+
+variable a equal 2.865695
+
+log outputs/08_${config}_${n}.log
+
+# ----------------------------------------------------------
+# 2. Construct perfect BCC crystal
+# ----------------------------------------------------------
+
+lattice         bcc ${a}
+
+region          box block 0 ${n} 0 ${n} 0 ${n} units lattice
+
+create_box      1 box
+create_atoms    1 box
+
+mass            1 55.845
+
+# ----------------------------------------------------------
+# 3. Interatomic potential
+# ----------------------------------------------------------
+
+pair_style      eam/alloy
+pair_coeff      * * potentials/Fe_Mishin2006.eam.alloy Fe
+
+neighbor        2.0 bin
+neigh_modify    delay 0 every 1 check yes
+
+# ----------------------------------------------------------
+# 4. Thermodynamic settings
+# ----------------------------------------------------------
+
+thermo          100
+thermo_style    custom step atoms pe press vol fmax
+thermo_modify   norm no
+
+# ----------------------------------------------------------
+# 5. Minimize perfect crystal
+# ----------------------------------------------------------
+
+min_style       cg
+
+minimize        1.0e-12 1.0e-8 10000 100000
+
+variable N0 equal $(count(all))
+variable E0 equal $(pe)
+
+write_dump all custom outputs/08_perfect_${config}_${n}.dump id type x y z modify sort id
+
+# ----------------------------------------------------------
+# 6. Central lattice site
+# ----------------------------------------------------------
+
+variable c equal v_n*v_a/2.0
+
+region center sphere ${c} ${c} ${c} 0.2 units box
+
+group central region center
+
+variable Nc equal count(central)
+
+if "${Nc} != 1" then "print ERROR_CENTRAL_ATOM_SELECTION" "quit"
+
+# ----------------------------------------------------------
+# 7. Interstitial geometry parameters
+# ----------------------------------------------------------
+
+# Tetrahedral site
+
+variable tx equal v_c+0.5*v_a
+variable ty equal v_c+0.25*v_a
+
+# Octahedral site
+
+variable ox equal v_c+0.5*v_a
+
+# Dumbbell initial half-separation
+
+variable d equal 0.65
+
+variable d100 equal v_d
+variable d110 equal v_d/sqrt(2.0)
+variable d111 equal v_d/sqrt(3.0)
+
+variable p100 equal v_c+v_d100
+variable p110 equal v_c+v_d110
+variable p111 equal v_c+v_d111
+
+variable m100 equal -v_d100
+variable m110 equal -v_d110
+variable m111 equal -v_d111
+
+# Crowdion initial position and row displacement
+
+variable cr equal v_c+0.25*v_a
+variable near equal v_c+0.5*v_a
+variable shift equal 0.10*v_a
+variable mshift equal -v_shift
+
+# ----------------------------------------------------------
+# 8. Tetrahedral interstitial
+# ----------------------------------------------------------
+
+if "${config} == tetrahedral" then &
+"create_atoms 1 single ${tx} ${ty} ${c} units box"
+
+# ----------------------------------------------------------
+# 9. Octahedral interstitial
+# ----------------------------------------------------------
+
+if "${config} == octahedral" then &
+"create_atoms 1 single ${ox} ${c} ${c} units box"
+
+# ----------------------------------------------------------
+# 10. [100] dumbbell
+# ----------------------------------------------------------
+
+if "${config} == dumbbell100" then &
+"displace_atoms central move ${m100} 0.0 0.0 units box" &
+"create_atoms 1 single ${p100} ${c} ${c} units box"
+
+# ----------------------------------------------------------
+# 11. [110] dumbbell
+# ----------------------------------------------------------
+
+if "${config} == dumbbell110" then &
+"displace_atoms central move ${m110} ${m110} 0.0 units box" &
+"create_atoms 1 single ${p110} ${p110} ${c} units box"
+
+# ----------------------------------------------------------
+# 12. [111] dumbbell
+# ----------------------------------------------------------
+
+if "${config} == dumbbell111" then &
+"displace_atoms central move ${m111} ${m111} ${m111} units box" &
+"create_atoms 1 single ${p111} ${p111} ${p111} units box"
+
+# ----------------------------------------------------------
+# 13. [111] crowdion-like initial configuration
+# ----------------------------------------------------------
+
+region crowd_neighbor sphere ${near} ${near} ${near} 0.2 units box
+
+group crowd_atom region crowd_neighbor
+
+if "${config} == crowdion111" then &
+"displace_atoms central move ${mshift} ${mshift} ${mshift} units box" &
+"displace_atoms crowd_atom move ${shift} ${shift} ${shift} units box" &
+"create_atoms 1 single ${cr} ${cr} ${cr} units box"
+
+# ----------------------------------------------------------
+# 14. Validate atom count
+# ----------------------------------------------------------
+
+variable N1 equal $(count(all))
+
+variable added equal v_N1-v_N0
+
+if "${added} != 1" then "print ERROR_INTERSTITIAL_COUNT" "quit"
+
+# ----------------------------------------------------------
+# 15. Unrelaxed defective energy
+# ----------------------------------------------------------
+
+run 0
+
+variable Eu equal $(pe)
+
+write_dump all custom outputs/08_unrelaxed_${config}_${n}.dump id type x y z modify sort id
+
+# ----------------------------------------------------------
+# 16. Relax defective crystal
+# ----------------------------------------------------------
+
+min_style       cg
+
+minimize        1.0e-12 1.0e-8 20000 200000
+
+variable Er equal $(pe)
+variable Fmax equal $(fmax)
+
+# ----------------------------------------------------------
+# 17. Formation and relaxation energies
+# ----------------------------------------------------------
+
+variable Efu equal v_Eu-(v_N1/v_N0)*v_E0
+
+variable Efr equal v_Er-(v_N1/v_N0)*v_E0
+
+variable Erelax equal v_Eu-v_Er
+
+# ----------------------------------------------------------
+# 18. Save results
+# ----------------------------------------------------------
+
+print "${n},${config},${N0},${N1},${E0},${Eu},${Er},${Efu},${Efr},${Erelax},${Fmax}" append outputs/08_interstitial_results.csv screen no
+
+print "========================================"
+print "Configuration = ${config}"
+print "Supercell size = ${n}"
+print "Perfect atoms = ${N0}"
+print "Defective atoms = ${N1}"
+print "Unrelaxed formation energy = ${Efu} eV"
+print "Relaxed formation energy = ${Efr} eV"
+print "Relaxation energy = ${Erelax} eV"
+print "Maximum residual force = ${Fmax} eV/Angstrom"
+print "========================================"
+
+write_dump all custom outputs/08_relaxed_${config}_${n}.dump id type x y z modify sort id
+
+write_data outputs/08_${config}_${n}.data
+
+# ----------------------------------------------------------
+# 19. Next configuration
+# ----------------------------------------------------------
+
+next config
+jump SELF config_loop
+
+# ----------------------------------------------------------
+# 20. Next supercell
+# ----------------------------------------------------------
+
+next n
+jump SELF size_loop
+
+print "Experiment 08 completed successfully."

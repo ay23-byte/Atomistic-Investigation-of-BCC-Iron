@@ -1,0 +1,141 @@
+
+# ==========================================================
+# Experiment 05: Elastic Constants of BCC Iron
+# Finite-strain stress method at 0 K
+# ==========================================================
+
+clear
+
+# Strain values
+
+variable strain index -0.010 -0.005 -0.002 -0.001 0.0 0.001 0.002 0.005 0.010
+
+print "strain,sxx,syy,szz,sxy" file outputs/elastic_normal.csv screen no
+print "strain,sxx,syy,szz,sxy" file outputs/elastic_shear.csv screen no
+
+label strain_loop
+
+# ==========================================================
+# PART A: Normal deformation
+# ==========================================================
+
+clear
+
+units           metal
+dimension       3
+boundary        p p p
+atom_style      atomic
+
+variable        a equal 2.86650002734819
+
+lattice         bcc ${a}
+
+region          whole block 0 10 0 10 0 10 units lattice
+
+create_box      1 whole
+create_atoms    1 box
+
+mass            1 55.845
+
+pair_style      eam/alloy
+pair_coeff      * * potentials/Fe_Mishin2006.eam.alloy Fe
+
+neighbor        2.0 bin
+neigh_modify    every 1 delay 0 check yes
+
+velocity        all set 0.0 0.0 0.0
+
+# Apply normal strain along x
+
+variable        scale_x equal 1.0+${strain}
+
+change_box      all x scale ${scale_x} remap units box
+
+# Relax atomic positions at fixed box
+
+min_style       cg
+
+thermo          100
+thermo_style    custom step atoms pe pxx pyy pzz pxy
+
+minimize        1.0e-12 1.0e-10 1000 10000
+
+run             0
+
+# Convert pressure (bar) into stress (GPa)
+# Stress = negative pressure tensor
+
+variable        sxx equal -pxx/10000.0
+variable        syy equal -pyy/10000.0
+variable        szz equal -pzz/10000.0
+variable        sxy equal -pxy/10000.0
+
+print "${strain},${sxx},${syy},${szz},${sxy}" append outputs/elastic_normal.csv screen yes
+
+# ==========================================================
+# PART B: Shear deformation
+# ==========================================================
+
+clear
+
+units           metal
+dimension       3
+boundary        p p p
+atom_style      atomic
+
+variable        a equal 2.86650002734819
+
+lattice         bcc ${a}
+
+region          whole block 0 10 0 10 0 10 units lattice
+
+create_box      1 whole
+create_atoms    1 box
+
+mass            1 55.845
+
+pair_style      eam/alloy
+pair_coeff      * * potentials/Fe_Mishin2006.eam.alloy Fe
+
+neighbor        2.0 bin
+neigh_modify    every 1 delay 0 check yes
+
+velocity        all set 0.0 0.0 0.0
+
+# Convert simulation box to triclinic
+
+change_box      all triclinic
+
+# Apply engineering shear strain
+
+variable        tilt equal ${strain}*ly
+
+change_box      all xy delta ${tilt} remap units box
+
+# Relax atomic positions at fixed box
+
+min_style       cg
+
+thermo          100
+thermo_style    custom step atoms pe pxx pyy pzz pxy
+
+minimize        1.0e-12 1.0e-10 1000 10000
+
+run             0
+
+# Convert stress into GPa
+
+variable        sxx equal -pxx/10000.0
+variable        syy equal -pyy/10000.0
+variable        szz equal -pzz/10000.0
+variable        sxy equal -pxy/10000.0
+
+print "${strain},${sxx},${syy},${szz},${sxy}" append outputs/elastic_shear.csv screen yes
+
+# Next strain value
+
+next            strain
+
+jump            SELF strain_loop
+
+print           "Experiment 05 completed"

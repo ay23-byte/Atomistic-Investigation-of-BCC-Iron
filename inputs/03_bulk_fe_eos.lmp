@@ -1,0 +1,72 @@
+
+# ==================================================
+# Experiment 03: Equation of State of BCC Iron
+# Energy vs Lattice Constant
+# ==================================================
+
+clear
+
+variable i loop 35
+
+print "a,volume_per_atom,energy_per_atom,pressure" file outputs/fe_eos.csv screen no
+
+label eos_loop
+
+clear
+
+units           metal
+dimension       3
+boundary        p p p
+atom_style      atomic
+
+# Lattice constant sweep
+
+variable        a equal 2.70+(v_i-1)*0.01
+variable        n equal 10
+
+# Construct BCC iron
+
+lattice         bcc ${a}
+
+region          whole block 0 ${n} 0 ${n} 0 ${n} units lattice
+
+create_box      1 whole
+create_atoms    1 box
+
+mass            1 55.845
+
+# EAM potential
+
+pair_style      eam/alloy
+pair_coeff      * * potentials/Fe_Mishin2006.eam.alloy Fe
+
+# Neighbor list
+
+neighbor        2.0 bin
+neigh_modify    every 1 delay 0 check yes
+
+# Calculate physical properties
+
+variable        N equal count(all)
+variable        E equal pe/v_N
+variable        V equal vol/v_N
+variable        P equal press
+
+thermo          1
+
+thermo_style    custom step atoms pe v_E v_V press
+
+# Static energy evaluation
+
+run             0
+
+# Save calculated results
+
+print "${a},${V},${E},${P}" append outputs/fe_eos.csv screen no
+
+print "Completed lattice constant = ${a}"
+
+next            i
+jump            SELF eos_loop
+
+print "Experiment 03 completed"

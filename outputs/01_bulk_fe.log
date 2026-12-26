@@ -1,0 +1,66 @@
+LAMMPS (30 Sep 2026 - Update 2)
+OMP_NUM_THREADS environment is not set. Defaulting to 1 thread.
+  using 1 OpenMP thread(s) per MPI task
+Loaded 0 plugins from F:\Users\AYUSH\AppData\Local\LAMMPS 30Sep2026 with GUI\plugins
+
+# Experiment 01: Bulk BCC Iron
+# Structural validation
+
+clear
+OMP_NUM_THREADS environment is not set. Defaulting to 1 thread.
+  using 1 OpenMP thread(s) per MPI task
+Loaded 0 plugins from F:\Users\AYUSH\AppData\Local\LAMMPS 30Sep2026 with GUI\plugins
+
+units           metal
+dimension       3
+boundary        p p p
+atom_style      spin
+atom_modify     map array
+
+variable        a equal 2.8665
+variable        n equal 10
+
+lattice         bcc ${a}
+lattice         bcc 2.8665
+Lattice spacing in x,y,z = 2.8665 2.8665 2.8665
+
+region          whole block 0 ${n} 0 ${n} 0 ${n} units lattice
+region          whole block 0 10 0 ${n} 0 ${n} units lattice
+region          whole block 0 10 0 10 0 ${n} units lattice
+region          whole block 0 10 0 10 0 10 units lattice
+
+create_box      1 whole
+Created orthogonal box = (0 0 0) to (28.665 28.665 28.665)
+  1 by 1 by 1 MPI processor grid
+create_atoms    1 box
+Created 2000 atoms
+  using lattice units in orthogonal box = (0 0 0) to (28.665 28.665 28.665)
+  create_atoms CPU = 0.002 seconds
+
+mass            1 55.845
+
+set             type 1 spin/atom 2.2 0.0 0.0 1.0
+Setting atom values ...
+  2000 settings made for spin/atom
+
+variable        N equal count(all)
+variable        V equal vol
+variable        rho equal density
+
+print           "Number of atoms = ${N}"
+Number of atoms = 2000
+print           "Volume = ${V} Angstrom^3"
+Volume = 23553.520979625 Angstrom^3
+print           "Density = ${rho} g/cm^3"
+Density = 7.87421941078472 g/cm^3
+
+write_data      outputs/bulk_fe_initial.data
+System init for write_data ...
+WARNING: Communication cutoff is 0.0. No ghost atoms will be generated. Energies and forces may be wrong and atoms may get lost. (src/comm_brick.cpp:188)
+
+write_dump      all custom outputs/bulk_fe_initial.dump id type x y z modify sort id
+WARNING: Calling write_dump before a full system init (src/write_dump.cpp:87)
+
+print           "Experiment 01 completed"
+Experiment 01 completed
+Total wall time: 0:00:00

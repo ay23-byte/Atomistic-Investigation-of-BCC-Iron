@@ -1,0 +1,39 @@
+
+# Experiment 01: Bulk BCC Iron
+# Structural validation
+
+clear
+
+units           metal
+dimension       3
+boundary        p p p
+atom_style      spin
+atom_modify     map array
+
+variable        a equal 2.8665
+variable        n equal 10
+
+lattice         bcc ${a}
+
+region          whole block 0 ${n} 0 ${n} 0 ${n} units lattice
+
+create_box      1 whole
+create_atoms    1 box
+
+mass            1 55.845
+
+set             type 1 spin/atom 2.2 0.0 0.0 1.0
+
+variable        N equal count(all)
+variable        V equal vol
+variable        rho equal density
+
+print           "Number of atoms = ${N}"
+print           "Volume = ${V} Angstrom^3"
+print           "Density = ${rho} g/cm^3"
+
+write_data      outputs/bulk_fe_initial.data
+
+write_dump      all custom outputs/bulk_fe_initial.dump id type x y z modify sort id
+
+print           "Experiment 01 completed"

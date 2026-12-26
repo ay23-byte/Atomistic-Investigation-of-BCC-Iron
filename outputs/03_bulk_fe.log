@@ -1,0 +1,3979 @@
+LAMMPS (30 Sep 2026 - Update 2)
+OMP_NUM_THREADS environment is not set. Defaulting to 1 thread.
+  using 1 OpenMP thread(s) per MPI task
+Loaded 0 plugins from F:\Users\AYUSH\AppData\Local\LAMMPS 30Sep2026 with GUI\plugins
+
+# ==================================================
+# Experiment 03: Equation of State of BCC Iron
+# Energy vs Lattice Constant
+# ==================================================
+
+clear
+OMP_NUM_THREADS environment is not set. Defaulting to 1 thread.
+  using 1 OpenMP thread(s) per MPI task
+Loaded 0 plugins from F:\Users\AYUSH\AppData\Local\LAMMPS 30Sep2026 with GUI\plugins
+
+variable i loop 35
+
+print "a,volume_per_atom,energy_per_atom,pressure" file outputs/fe_eos.csv screen no
+
+label eos_loop
+
+clear
+OMP_NUM_THREADS environment is not set. Defaulting to 1 thread.
+  using 1 OpenMP thread(s) per MPI task
+Loaded 0 plugins from F:\Users\AYUSH\AppData\Local\LAMMPS 30Sep2026 with GUI\plugins
+
+units           metal
+dimension       3
+boundary        p p p
+atom_style      atomic
+
+# Lattice constant sweep
+
+variable        a equal 2.70+(v_i-1)*0.01
+variable        n equal 10
+
+# Construct BCC iron
+
+lattice         bcc ${a}
+lattice         bcc 2.7
+Lattice spacing in x,y,z = 2.7 2.7 2.7
+
+region          whole block 0 ${n} 0 ${n} 0 ${n} units lattice
+region          whole block 0 10 0 ${n} 0 ${n} units lattice
+region          whole block 0 10 0 10 0 ${n} units lattice
+region          whole block 0 10 0 10 0 10 units lattice
+
+create_box      1 whole
+Created orthogonal box = (0 0 0) to (27 27 27)
+  1 by 1 by 1 MPI processor grid
+create_atoms    1 box
+Created 2000 atoms
+  using lattice units in orthogonal box = (0 0 0) to (27 27 27)
+  create_atoms CPU = 0.001 seconds
+
+mass            1 55.845
+
+# EAM potential
+
+pair_style      eam/alloy
+pair_coeff      * * potentials/Fe_Mishin2006.eam.alloy Fe
+
+# Neighbor list
+
+neighbor        2.0 bin
+neigh_modify    every 1 delay 0 check yes
+
+# Calculate physical properties
+
+variable        N equal count(all)
+variable        E equal pe/v_N
+variable        V equal vol/v_N
+variable        P equal press
+
+thermo          1
+
+thermo_style    custom step atoms pe v_E v_V press
+
+# Static energy evaluation
+
+run             0
+WARNING: No fixes with time integration, atoms won't move
+For more information see https://docs.lammps.org/err0028 (src/verlet.cpp:60)
+Neighbor list info ...
+  update: every = 1 steps, delay = 0 steps, check = yes
+  max neighbors/atom: 2000, page size: 100000
+  master list distance cutoff = 7.673367
+  ghost atom cutoff = 7.673367
+  binsize = 3.8366835, bins = 8 8 8
+  1 neighbor lists, perpetual/occasional/extra = 1 0 0
+  (1) pair eam/alloy, perpetual
+      attributes: half, newton on
+      pair build: half/bin/atomonly/newton
+      stencil: half/bin/3d
+      bin: standard
+Per MPI rank memory allocation (min/avg/max) = 3.94 | 3.94 | 3.94 Mbytes
+   Step        Atoms        PotEng          v_E            v_V           Press     
+         0        2000  -8071.6751     -4.0358376      9.8415         490930.02    
+Loop time of 1e-06 on 1 procs for 0 steps with 2000 atoms
+
+0.0% CPU use with 1 MPI tasks x 1 OpenMP threads
+
+MPI task timing breakdown:
+Section |  min time  |  avg time  |  max time  |%varavg| %total
+---------------------------------------------------------------
+Pair    | 0          | 0          | 0          |   0.0 |  0.00
+Neigh   | 0          | 0          | 0          |   0.0 |  0.00
+Comm    | 0          | 0          | 0          |   0.0 |  0.00
+Output  | 0          | 0          | 0          |   0.0 |  0.00
+Modify  | 0          | 0          | 0          |   0.0 |  0.00
+Other   |            | 1e-06      |            |       |100.00
+
+Nlocal:           2000 ave        2000 max        2000 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Nghost:           5471 ave        5471 max        5471 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Neighs:         180000 ave      180000 max      180000 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+
+Total # of neighbors = 180000
+Ave neighs/atom = 90
+Neighbor list builds = 0
+Dangerous builds = 0
+
+# Save calculated results
+
+print "${a},${V},${E},${P}" append outputs/fe_eos.csv screen no
+
+print "Completed lattice constant = ${a}"
+Completed lattice constant = 2.7
+
+next            i
+jump            SELF eos_loop
+
+clear
+OMP_NUM_THREADS environment is not set. Defaulting to 1 thread.
+  using 1 OpenMP thread(s) per MPI task
+Loaded 0 plugins from F:\Users\AYUSH\AppData\Local\LAMMPS 30Sep2026 with GUI\plugins
+
+units           metal
+dimension       3
+boundary        p p p
+atom_style      atomic
+
+# Lattice constant sweep
+
+variable        a equal 2.70+(v_i-1)*0.01
+variable        n equal 10
+
+# Construct BCC iron
+
+lattice         bcc ${a}
+lattice         bcc 2.71
+Lattice spacing in x,y,z = 2.71 2.71 2.71
+
+region          whole block 0 ${n} 0 ${n} 0 ${n} units lattice
+region          whole block 0 10 0 ${n} 0 ${n} units lattice
+region          whole block 0 10 0 10 0 ${n} units lattice
+region          whole block 0 10 0 10 0 10 units lattice
+
+create_box      1 whole
+Created orthogonal box = (0 0 0) to (27.1 27.1 27.1)
+  1 by 1 by 1 MPI processor grid
+create_atoms    1 box
+Created 2000 atoms
+  using lattice units in orthogonal box = (0 0 0) to (27.1 27.1 27.1)
+  create_atoms CPU = 0.000 seconds
+
+mass            1 55.845
+
+# EAM potential
+
+pair_style      eam/alloy
+pair_coeff      * * potentials/Fe_Mishin2006.eam.alloy Fe
+
+# Neighbor list
+
+neighbor        2.0 bin
+neigh_modify    every 1 delay 0 check yes
+
+# Calculate physical properties
+
+variable        N equal count(all)
+variable        E equal pe/v_N
+variable        V equal vol/v_N
+variable        P equal press
+
+thermo          1
+
+thermo_style    custom step atoms pe v_E v_V press
+
+# Static energy evaluation
+
+run             0
+WARNING: No fixes with time integration, atoms won't move
+For more information see https://docs.lammps.org/err0028 (src/verlet.cpp:60)
+Neighbor list info ...
+  update: every = 1 steps, delay = 0 steps, check = yes
+  max neighbors/atom: 2000, page size: 100000
+  master list distance cutoff = 7.673367
+  ghost atom cutoff = 7.673367
+  binsize = 3.8366835, bins = 8 8 8
+  1 neighbor lists, perpetual/occasional/extra = 1 0 0
+  (1) pair eam/alloy, perpetual
+      attributes: half, newton on
+      pair build: half/bin/atomonly/newton
+      stencil: half/bin/3d
+      bin: standard
+Per MPI rank memory allocation (min/avg/max) = 3.94 | 3.94 | 3.94 Mbytes
+   Step        Atoms        PotEng          v_E            v_V           Press     
+         0        2000  -8135.7866     -4.0678933      9.9512555      445485.24    
+Loop time of 1e-06 on 1 procs for 0 steps with 2000 atoms
+
+0.0% CPU use with 1 MPI tasks x 1 OpenMP threads
+
+MPI task timing breakdown:
+Section |  min time  |  avg time  |  max time  |%varavg| %total
+---------------------------------------------------------------
+Pair    | 0          | 0          | 0          |   0.0 |  0.00
+Neigh   | 0          | 0          | 0          |   0.0 |  0.00
+Comm    | 0          | 0          | 0          |   0.0 |  0.00
+Output  | 0          | 0          | 0          |   0.0 |  0.00
+Modify  | 0          | 0          | 0          |   0.0 |  0.00
+Other   |            | 1e-06      |            |       |100.00
+
+Nlocal:           2000 ave        2000 max        2000 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Nghost:           5471 ave        5471 max        5471 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Neighs:         180000 ave      180000 max      180000 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+
+Total # of neighbors = 180000
+Ave neighs/atom = 90
+Neighbor list builds = 0
+Dangerous builds = 0
+
+# Save calculated results
+
+print "${a},${V},${E},${P}" append outputs/fe_eos.csv screen no
+
+print "Completed lattice constant = ${a}"
+Completed lattice constant = 2.71
+
+next            i
+jump            SELF eos_loop
+
+clear
+OMP_NUM_THREADS environment is not set. Defaulting to 1 thread.
+  using 1 OpenMP thread(s) per MPI task
+Loaded 0 plugins from F:\Users\AYUSH\AppData\Local\LAMMPS 30Sep2026 with GUI\plugins
+
+units           metal
+dimension       3
+boundary        p p p
+atom_style      atomic
+
+# Lattice constant sweep
+
+variable        a equal 2.70+(v_i-1)*0.01
+variable        n equal 10
+
+# Construct BCC iron
+
+lattice         bcc ${a}
+lattice         bcc 2.72
+Lattice spacing in x,y,z = 2.72 2.72 2.72
+
+region          whole block 0 ${n} 0 ${n} 0 ${n} units lattice
+region          whole block 0 10 0 ${n} 0 ${n} units lattice
+region          whole block 0 10 0 10 0 ${n} units lattice
+region          whole block 0 10 0 10 0 10 units lattice
+
+create_box      1 whole
+Created orthogonal box = (0 0 0) to (27.2 27.2 27.2)
+  1 by 1 by 1 MPI processor grid
+create_atoms    1 box
+Created 2000 atoms
+  using lattice units in orthogonal box = (0 0 0) to (27.2 27.2 27.2)
+  create_atoms CPU = 0.000 seconds
+
+mass            1 55.845
+
+# EAM potential
+
+pair_style      eam/alloy
+pair_coeff      * * potentials/Fe_Mishin2006.eam.alloy Fe
+
+# Neighbor list
+
+neighbor        2.0 bin
+neigh_modify    every 1 delay 0 check yes
+
+# Calculate physical properties
+
+variable        N equal count(all)
+variable        E equal pe/v_N
+variable        V equal vol/v_N
+variable        P equal press
+
+thermo          1
+
+thermo_style    custom step atoms pe v_E v_V press
+
+# Static energy evaluation
+
+run             0
+WARNING: No fixes with time integration, atoms won't move
+For more information see https://docs.lammps.org/err0028 (src/verlet.cpp:60)
+Neighbor list info ...
+  update: every = 1 steps, delay = 0 steps, check = yes
+  max neighbors/atom: 2000, page size: 100000
+  master list distance cutoff = 7.673367
+  ghost atom cutoff = 7.673367
+  binsize = 3.8366835, bins = 8 8 8
+  1 neighbor lists, perpetual/occasional/extra = 1 0 0
+  (1) pair eam/alloy, perpetual
+      attributes: half, newton on
+      pair build: half/bin/atomonly/newton
+      stencil: half/bin/3d
+      bin: standard
+Per MPI rank memory allocation (min/avg/max) = 3.94 | 3.94 | 3.94 Mbytes
+   Step        Atoms        PotEng          v_E            v_V           Press     
+         0        2000  -8194.2955     -4.0971477      10.061824      402831.83    
+Loop time of 0 on 1 procs for 0 steps with 2000 atoms
+
+0.0% CPU use with 1 MPI tasks x 1 OpenMP threads
+
+MPI task timing breakdown:
+Section |  min time  |  avg time  |  max time  |%varavg| %total
+---------------------------------------------------------------
+Pair    | 0          | 0          | 0          |   0.0 |  0.00
+Neigh   | 0          | 0          | 0          |   0.0 |  0.00
+Comm    | 0          | 0          | 0          |   0.0 |  0.00
+Output  | 0          | 0          | 0          |   0.0 |  0.00
+Modify  | 0          | 0          | 0          |   0.0 |  0.00
+Other   |            | 0          |            |       |  0.00
+
+Nlocal:           2000 ave        2000 max        2000 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Nghost:           5471 ave        5471 max        5471 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Neighs:         168000 ave      168000 max      168000 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+
+Total # of neighbors = 168000
+Ave neighs/atom = 84
+Neighbor list builds = 0
+Dangerous builds = 0
+
+# Save calculated results
+
+print "${a},${V},${E},${P}" append outputs/fe_eos.csv screen no
+
+print "Completed lattice constant = ${a}"
+Completed lattice constant = 2.72
+
+next            i
+jump            SELF eos_loop
+
+clear
+OMP_NUM_THREADS environment is not set. Defaulting to 1 thread.
+  using 1 OpenMP thread(s) per MPI task
+Loaded 0 plugins from F:\Users\AYUSH\AppData\Local\LAMMPS 30Sep2026 with GUI\plugins
+
+units           metal
+dimension       3
+boundary        p p p
+atom_style      atomic
+
+# Lattice constant sweep
+
+variable        a equal 2.70+(v_i-1)*0.01
+variable        n equal 10
+
+# Construct BCC iron
+
+lattice         bcc ${a}
+lattice         bcc 2.73
+Lattice spacing in x,y,z = 2.73 2.73 2.73
+
+region          whole block 0 ${n} 0 ${n} 0 ${n} units lattice
+region          whole block 0 10 0 ${n} 0 ${n} units lattice
+region          whole block 0 10 0 10 0 ${n} units lattice
+region          whole block 0 10 0 10 0 10 units lattice
+
+create_box      1 whole
+Created orthogonal box = (0 0 0) to (27.3 27.3 27.3)
+  1 by 1 by 1 MPI processor grid
+create_atoms    1 box
+Created 2000 atoms
+  using lattice units in orthogonal box = (0 0 0) to (27.3 27.3 27.3)
+  create_atoms CPU = 0.001 seconds
+
+mass            1 55.845
+
+# EAM potential
+
+pair_style      eam/alloy
+pair_coeff      * * potentials/Fe_Mishin2006.eam.alloy Fe
+
+# Neighbor list
+
+neighbor        2.0 bin
+neigh_modify    every 1 delay 0 check yes
+
+# Calculate physical properties
+
+variable        N equal count(all)
+variable        E equal pe/v_N
+variable        V equal vol/v_N
+variable        P equal press
+
+thermo          1
+
+thermo_style    custom step atoms pe v_E v_V press
+
+# Static energy evaluation
+
+run             0
+WARNING: No fixes with time integration, atoms won't move
+For more information see https://docs.lammps.org/err0028 (src/verlet.cpp:60)
+Neighbor list info ...
+  update: every = 1 steps, delay = 0 steps, check = yes
+  max neighbors/atom: 2000, page size: 100000
+  master list distance cutoff = 7.673367
+  ghost atom cutoff = 7.673367
+  binsize = 3.8366835, bins = 8 8 8
+  1 neighbor lists, perpetual/occasional/extra = 1 0 0
+  (1) pair eam/alloy, perpetual
+      attributes: half, newton on
+      pair build: half/bin/atomonly/newton
+      stencil: half/bin/3d
+      bin: standard
+Per MPI rank memory allocation (min/avg/max) = 3.94 | 3.94 | 3.94 Mbytes
+   Step        Atoms        PotEng          v_E            v_V           Press     
+         0        2000  -8247.4899     -4.123745       10.173209      362800.02    
+Loop time of 1e-06 on 1 procs for 0 steps with 2000 atoms
+
+0.0% CPU use with 1 MPI tasks x 1 OpenMP threads
+
+MPI task timing breakdown:
+Section |  min time  |  avg time  |  max time  |%varavg| %total
+---------------------------------------------------------------
+Pair    | 0          | 0          | 0          |   0.0 |  0.00
+Neigh   | 0          | 0          | 0          |   0.0 |  0.00
+Comm    | 0          | 0          | 0          |   0.0 |  0.00
+Output  | 0          | 0          | 0          |   0.0 |  0.00
+Modify  | 0          | 0          | 0          |   0.0 |  0.00
+Other   |            | 1e-06      |            |       |100.00
+
+Nlocal:           2000 ave        2000 max        2000 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Nghost:           5471 ave        5471 max        5471 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Neighs:         168000 ave      168000 max      168000 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+
+Total # of neighbors = 168000
+Ave neighs/atom = 84
+Neighbor list builds = 0
+Dangerous builds = 0
+
+# Save calculated results
+
+print "${a},${V},${E},${P}" append outputs/fe_eos.csv screen no
+
+print "Completed lattice constant = ${a}"
+Completed lattice constant = 2.73
+
+next            i
+jump            SELF eos_loop
+
+clear
+OMP_NUM_THREADS environment is not set. Defaulting to 1 thread.
+  using 1 OpenMP thread(s) per MPI task
+Loaded 0 plugins from F:\Users\AYUSH\AppData\Local\LAMMPS 30Sep2026 with GUI\plugins
+
+units           metal
+dimension       3
+boundary        p p p
+atom_style      atomic
+
+# Lattice constant sweep
+
+variable        a equal 2.70+(v_i-1)*0.01
+variable        n equal 10
+
+# Construct BCC iron
+
+lattice         bcc ${a}
+lattice         bcc 2.74
+Lattice spacing in x,y,z = 2.74 2.74 2.74
+
+region          whole block 0 ${n} 0 ${n} 0 ${n} units lattice
+region          whole block 0 10 0 ${n} 0 ${n} units lattice
+region          whole block 0 10 0 10 0 ${n} units lattice
+region          whole block 0 10 0 10 0 10 units lattice
+
+create_box      1 whole
+Created orthogonal box = (0 0 0) to (27.4 27.4 27.4)
+  1 by 1 by 1 MPI processor grid
+create_atoms    1 box
+Created 2000 atoms
+  using lattice units in orthogonal box = (0 0 0) to (27.4 27.4 27.4)
+  create_atoms CPU = 0.000 seconds
+
+mass            1 55.845
+
+# EAM potential
+
+pair_style      eam/alloy
+pair_coeff      * * potentials/Fe_Mishin2006.eam.alloy Fe
+
+# Neighbor list
+
+neighbor        2.0 bin
+neigh_modify    every 1 delay 0 check yes
+
+# Calculate physical properties
+
+variable        N equal count(all)
+variable        E equal pe/v_N
+variable        V equal vol/v_N
+variable        P equal press
+
+thermo          1
+
+thermo_style    custom step atoms pe v_E v_V press
+
+# Static energy evaluation
+
+run             0
+WARNING: No fixes with time integration, atoms won't move
+For more information see https://docs.lammps.org/err0028 (src/verlet.cpp:60)
+Neighbor list info ...
+  update: every = 1 steps, delay = 0 steps, check = yes
+  max neighbors/atom: 2000, page size: 100000
+  master list distance cutoff = 7.673367
+  ghost atom cutoff = 7.673367
+  binsize = 3.8366835, bins = 8 8 8
+  1 neighbor lists, perpetual/occasional/extra = 1 0 0
+  (1) pair eam/alloy, perpetual
+      attributes: half, newton on
+      pair build: half/bin/atomonly/newton
+      stencil: half/bin/3d
+      bin: standard
+Per MPI rank memory allocation (min/avg/max) = 3.94 | 3.94 | 3.94 Mbytes
+   Step        Atoms        PotEng          v_E            v_V           Press     
+         0        2000  -8295.643      -4.1478215      10.285412      325232.02    
+Loop time of 1e-06 on 1 procs for 0 steps with 2000 atoms
+
+0.0% CPU use with 1 MPI tasks x 1 OpenMP threads
+
+MPI task timing breakdown:
+Section |  min time  |  avg time  |  max time  |%varavg| %total
+---------------------------------------------------------------
+Pair    | 0          | 0          | 0          |   0.0 |  0.00
+Neigh   | 0          | 0          | 0          |   0.0 |  0.00
+Comm    | 0          | 0          | 0          |   0.0 |  0.00
+Output  | 0          | 0          | 0          |   0.0 |  0.00
+Modify  | 0          | 0          | 0          |   0.0 |  0.00
+Other   |            | 1e-06      |            |       |100.00
+
+Nlocal:           2000 ave        2000 max        2000 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Nghost:           5471 ave        5471 max        5471 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Neighs:         168000 ave      168000 max      168000 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+
+Total # of neighbors = 168000
+Ave neighs/atom = 84
+Neighbor list builds = 0
+Dangerous builds = 0
+
+# Save calculated results
+
+print "${a},${V},${E},${P}" append outputs/fe_eos.csv screen no
+
+print "Completed lattice constant = ${a}"
+Completed lattice constant = 2.74
+
+next            i
+jump            SELF eos_loop
+
+clear
+OMP_NUM_THREADS environment is not set. Defaulting to 1 thread.
+  using 1 OpenMP thread(s) per MPI task
+Loaded 0 plugins from F:\Users\AYUSH\AppData\Local\LAMMPS 30Sep2026 with GUI\plugins
+
+units           metal
+dimension       3
+boundary        p p p
+atom_style      atomic
+
+# Lattice constant sweep
+
+variable        a equal 2.70+(v_i-1)*0.01
+variable        n equal 10
+
+# Construct BCC iron
+
+lattice         bcc ${a}
+lattice         bcc 2.75
+Lattice spacing in x,y,z = 2.75 2.75 2.75
+
+region          whole block 0 ${n} 0 ${n} 0 ${n} units lattice
+region          whole block 0 10 0 ${n} 0 ${n} units lattice
+region          whole block 0 10 0 10 0 ${n} units lattice
+region          whole block 0 10 0 10 0 10 units lattice
+
+create_box      1 whole
+Created orthogonal box = (0 0 0) to (27.5 27.5 27.5)
+  1 by 1 by 1 MPI processor grid
+create_atoms    1 box
+Created 2000 atoms
+  using lattice units in orthogonal box = (0 0 0) to (27.5 27.5 27.5)
+  create_atoms CPU = 0.001 seconds
+
+mass            1 55.845
+
+# EAM potential
+
+pair_style      eam/alloy
+pair_coeff      * * potentials/Fe_Mishin2006.eam.alloy Fe
+
+# Neighbor list
+
+neighbor        2.0 bin
+neigh_modify    every 1 delay 0 check yes
+
+# Calculate physical properties
+
+variable        N equal count(all)
+variable        E equal pe/v_N
+variable        V equal vol/v_N
+variable        P equal press
+
+thermo          1
+
+thermo_style    custom step atoms pe v_E v_V press
+
+# Static energy evaluation
+
+run             0
+WARNING: No fixes with time integration, atoms won't move
+For more information see https://docs.lammps.org/err0028 (src/verlet.cpp:60)
+Neighbor list info ...
+  update: every = 1 steps, delay = 0 steps, check = yes
+  max neighbors/atom: 2000, page size: 100000
+  master list distance cutoff = 7.673367
+  ghost atom cutoff = 7.673367
+  binsize = 3.8366835, bins = 8 8 8
+  1 neighbor lists, perpetual/occasional/extra = 1 0 0
+  (1) pair eam/alloy, perpetual
+      attributes: half, newton on
+      pair build: half/bin/atomonly/newton
+      stencil: half/bin/3d
+      bin: standard
+Per MPI rank memory allocation (min/avg/max) = 3.94 | 3.94 | 3.94 Mbytes
+   Step        Atoms        PotEng          v_E            v_V           Press     
+         0        2000  -8339.0138     -4.1695069      10.398438      289982.17    
+Loop time of 0 on 1 procs for 0 steps with 2000 atoms
+
+0.0% CPU use with 1 MPI tasks x 1 OpenMP threads
+
+MPI task timing breakdown:
+Section |  min time  |  avg time  |  max time  |%varavg| %total
+---------------------------------------------------------------
+Pair    | 0          | 0          | 0          |   0.0 |  0.00
+Neigh   | 0          | 0          | 0          |   0.0 |  0.00
+Comm    | 0          | 0          | 0          |   0.0 |  0.00
+Output  | 0          | 0          | 0          |   0.0 |  0.00
+Modify  | 0          | 0          | 0          |   0.0 |  0.00
+Other   |            | 0          |            |       |  0.00
+
+Nlocal:           2000 ave        2000 max        2000 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Nghost:           5471 ave        5471 max        5471 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Neighs:         168000 ave      168000 max      168000 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+
+Total # of neighbors = 168000
+Ave neighs/atom = 84
+Neighbor list builds = 0
+Dangerous builds = 0
+
+# Save calculated results
+
+print "${a},${V},${E},${P}" append outputs/fe_eos.csv screen no
+
+print "Completed lattice constant = ${a}"
+Completed lattice constant = 2.75
+
+next            i
+jump            SELF eos_loop
+
+clear
+OMP_NUM_THREADS environment is not set. Defaulting to 1 thread.
+  using 1 OpenMP thread(s) per MPI task
+Loaded 0 plugins from F:\Users\AYUSH\AppData\Local\LAMMPS 30Sep2026 with GUI\plugins
+
+units           metal
+dimension       3
+boundary        p p p
+atom_style      atomic
+
+# Lattice constant sweep
+
+variable        a equal 2.70+(v_i-1)*0.01
+variable        n equal 10
+
+# Construct BCC iron
+
+lattice         bcc ${a}
+lattice         bcc 2.76
+Lattice spacing in x,y,z = 2.76 2.76 2.76
+
+region          whole block 0 ${n} 0 ${n} 0 ${n} units lattice
+region          whole block 0 10 0 ${n} 0 ${n} units lattice
+region          whole block 0 10 0 10 0 ${n} units lattice
+region          whole block 0 10 0 10 0 10 units lattice
+
+create_box      1 whole
+Created orthogonal box = (0 0 0) to (27.6 27.6 27.6)
+  1 by 1 by 1 MPI processor grid
+create_atoms    1 box
+Created 2000 atoms
+  using lattice units in orthogonal box = (0 0 0) to (27.6 27.6 27.6)
+  create_atoms CPU = 0.000 seconds
+
+mass            1 55.845
+
+# EAM potential
+
+pair_style      eam/alloy
+pair_coeff      * * potentials/Fe_Mishin2006.eam.alloy Fe
+
+# Neighbor list
+
+neighbor        2.0 bin
+neigh_modify    every 1 delay 0 check yes
+
+# Calculate physical properties
+
+variable        N equal count(all)
+variable        E equal pe/v_N
+variable        V equal vol/v_N
+variable        P equal press
+
+thermo          1
+
+thermo_style    custom step atoms pe v_E v_V press
+
+# Static energy evaluation
+
+run             0
+WARNING: No fixes with time integration, atoms won't move
+For more information see https://docs.lammps.org/err0028 (src/verlet.cpp:60)
+Neighbor list info ...
+  update: every = 1 steps, delay = 0 steps, check = yes
+  max neighbors/atom: 2000, page size: 100000
+  master list distance cutoff = 7.673367
+  ghost atom cutoff = 7.673367
+  binsize = 3.8366835, bins = 8 8 8
+  1 neighbor lists, perpetual/occasional/extra = 1 0 0
+  (1) pair eam/alloy, perpetual
+      attributes: half, newton on
+      pair build: half/bin/atomonly/newton
+      stencil: half/bin/3d
+      bin: standard
+Per MPI rank memory allocation (min/avg/max) = 3.94 | 3.94 | 3.94 Mbytes
+   Step        Atoms        PotEng          v_E            v_V           Press     
+         0        2000  -8377.8484     -4.1889242      10.512288      256915.07    
+Loop time of 1e-06 on 1 procs for 0 steps with 2000 atoms
+
+0.0% CPU use with 1 MPI tasks x 1 OpenMP threads
+
+MPI task timing breakdown:
+Section |  min time  |  avg time  |  max time  |%varavg| %total
+---------------------------------------------------------------
+Pair    | 0          | 0          | 0          |   0.0 |  0.00
+Neigh   | 0          | 0          | 0          |   0.0 |  0.00
+Comm    | 0          | 0          | 0          |   0.0 |  0.00
+Output  | 0          | 0          | 0          |   0.0 |  0.00
+Modify  | 0          | 0          | 0          |   0.0 |  0.00
+Other   |            | 1e-06      |            |       |100.00
+
+Nlocal:           2000 ave        2000 max        2000 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Nghost:           5471 ave        5471 max        5471 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Neighs:         168000 ave      168000 max      168000 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+
+Total # of neighbors = 168000
+Ave neighs/atom = 84
+Neighbor list builds = 0
+Dangerous builds = 0
+
+# Save calculated results
+
+print "${a},${V},${E},${P}" append outputs/fe_eos.csv screen no
+
+print "Completed lattice constant = ${a}"
+Completed lattice constant = 2.76
+
+next            i
+jump            SELF eos_loop
+
+clear
+OMP_NUM_THREADS environment is not set. Defaulting to 1 thread.
+  using 1 OpenMP thread(s) per MPI task
+Loaded 0 plugins from F:\Users\AYUSH\AppData\Local\LAMMPS 30Sep2026 with GUI\plugins
+
+units           metal
+dimension       3
+boundary        p p p
+atom_style      atomic
+
+# Lattice constant sweep
+
+variable        a equal 2.70+(v_i-1)*0.01
+variable        n equal 10
+
+# Construct BCC iron
+
+lattice         bcc ${a}
+lattice         bcc 2.77
+Lattice spacing in x,y,z = 2.77 2.77 2.77
+
+region          whole block 0 ${n} 0 ${n} 0 ${n} units lattice
+region          whole block 0 10 0 ${n} 0 ${n} units lattice
+region          whole block 0 10 0 10 0 ${n} units lattice
+region          whole block 0 10 0 10 0 10 units lattice
+
+create_box      1 whole
+Created orthogonal box = (0 0 0) to (27.7 27.7 27.7)
+  1 by 1 by 1 MPI processor grid
+create_atoms    1 box
+Created 2000 atoms
+  using lattice units in orthogonal box = (0 0 0) to (27.7 27.7 27.7)
+  create_atoms CPU = 0.000 seconds
+
+mass            1 55.845
+
+# EAM potential
+
+pair_style      eam/alloy
+pair_coeff      * * potentials/Fe_Mishin2006.eam.alloy Fe
+
+# Neighbor list
+
+neighbor        2.0 bin
+neigh_modify    every 1 delay 0 check yes
+
+# Calculate physical properties
+
+variable        N equal count(all)
+variable        E equal pe/v_N
+variable        V equal vol/v_N
+variable        P equal press
+
+thermo          1
+
+thermo_style    custom step atoms pe v_E v_V press
+
+# Static energy evaluation
+
+run             0
+WARNING: No fixes with time integration, atoms won't move
+For more information see https://docs.lammps.org/err0028 (src/verlet.cpp:60)
+Neighbor list info ...
+  update: every = 1 steps, delay = 0 steps, check = yes
+  max neighbors/atom: 2000, page size: 100000
+  master list distance cutoff = 7.673367
+  ghost atom cutoff = 7.673367
+  binsize = 3.8366835, bins = 8 8 8
+  1 neighbor lists, perpetual/occasional/extra = 1 0 0
+  (1) pair eam/alloy, perpetual
+      attributes: half, newton on
+      pair build: half/bin/atomonly/newton
+      stencil: half/bin/3d
+      bin: standard
+Per MPI rank memory allocation (min/avg/max) = 3.94 | 3.94 | 3.94 Mbytes
+   Step        Atoms        PotEng          v_E            v_V           Press     
+         0        2000  -8412.3805     -4.2061903      10.626966      225904.3     
+Loop time of 1e-06 on 1 procs for 0 steps with 2000 atoms
+
+0.0% CPU use with 1 MPI tasks x 1 OpenMP threads
+
+MPI task timing breakdown:
+Section |  min time  |  avg time  |  max time  |%varavg| %total
+---------------------------------------------------------------
+Pair    | 0          | 0          | 0          |   0.0 |  0.00
+Neigh   | 0          | 0          | 0          |   0.0 |  0.00
+Comm    | 0          | 0          | 0          |   0.0 |  0.00
+Output  | 0          | 0          | 0          |   0.0 |  0.00
+Modify  | 0          | 0          | 0          |   0.0 |  0.00
+Other   |            | 1e-06      |            |       |100.00
+
+Nlocal:           2000 ave        2000 max        2000 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Nghost:           5471 ave        5471 max        5471 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Neighs:         168000 ave      168000 max      168000 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+
+Total # of neighbors = 168000
+Ave neighs/atom = 84
+Neighbor list builds = 0
+Dangerous builds = 0
+
+# Save calculated results
+
+print "${a},${V},${E},${P}" append outputs/fe_eos.csv screen no
+
+print "Completed lattice constant = ${a}"
+Completed lattice constant = 2.77
+
+next            i
+jump            SELF eos_loop
+
+clear
+OMP_NUM_THREADS environment is not set. Defaulting to 1 thread.
+  using 1 OpenMP thread(s) per MPI task
+Loaded 0 plugins from F:\Users\AYUSH\AppData\Local\LAMMPS 30Sep2026 with GUI\plugins
+
+units           metal
+dimension       3
+boundary        p p p
+atom_style      atomic
+
+# Lattice constant sweep
+
+variable        a equal 2.70+(v_i-1)*0.01
+variable        n equal 10
+
+# Construct BCC iron
+
+lattice         bcc ${a}
+lattice         bcc 2.78
+Lattice spacing in x,y,z = 2.78 2.78 2.78
+
+region          whole block 0 ${n} 0 ${n} 0 ${n} units lattice
+region          whole block 0 10 0 ${n} 0 ${n} units lattice
+region          whole block 0 10 0 10 0 ${n} units lattice
+region          whole block 0 10 0 10 0 10 units lattice
+
+create_box      1 whole
+Created orthogonal box = (0 0 0) to (27.8 27.8 27.8)
+  1 by 1 by 1 MPI processor grid
+create_atoms    1 box
+Created 2000 atoms
+  using lattice units in orthogonal box = (0 0 0) to (27.8 27.8 27.8)
+  create_atoms CPU = 0.000 seconds
+
+mass            1 55.845
+
+# EAM potential
+
+pair_style      eam/alloy
+pair_coeff      * * potentials/Fe_Mishin2006.eam.alloy Fe
+
+# Neighbor list
+
+neighbor        2.0 bin
+neigh_modify    every 1 delay 0 check yes
+
+# Calculate physical properties
+
+variable        N equal count(all)
+variable        E equal pe/v_N
+variable        V equal vol/v_N
+variable        P equal press
+
+thermo          1
+
+thermo_style    custom step atoms pe v_E v_V press
+
+# Static energy evaluation
+
+run             0
+WARNING: No fixes with time integration, atoms won't move
+For more information see https://docs.lammps.org/err0028 (src/verlet.cpp:60)
+Neighbor list info ...
+  update: every = 1 steps, delay = 0 steps, check = yes
+  max neighbors/atom: 2000, page size: 100000
+  master list distance cutoff = 7.673367
+  ghost atom cutoff = 7.673367
+  binsize = 3.8366835, bins = 8 8 8
+  1 neighbor lists, perpetual/occasional/extra = 1 0 0
+  (1) pair eam/alloy, perpetual
+      attributes: half, newton on
+      pair build: half/bin/atomonly/newton
+      stencil: half/bin/3d
+      bin: standard
+Per MPI rank memory allocation (min/avg/max) = 3.94 | 3.94 | 3.94 Mbytes
+   Step        Atoms        PotEng          v_E            v_V           Press     
+         0        2000  -8442.8326     -4.2214163      10.742476      196827.61    
+Loop time of 1e-06 on 1 procs for 0 steps with 2000 atoms
+
+0.0% CPU use with 1 MPI tasks x 1 OpenMP threads
+
+MPI task timing breakdown:
+Section |  min time  |  avg time  |  max time  |%varavg| %total
+---------------------------------------------------------------
+Pair    | 0          | 0          | 0          |   0.0 |  0.00
+Neigh   | 0          | 0          | 0          |   0.0 |  0.00
+Comm    | 0          | 0          | 0          |   0.0 |  0.00
+Output  | 0          | 0          | 0          |   0.0 |  0.00
+Modify  | 0          | 0          | 0          |   0.0 |  0.00
+Other   |            | 1e-06      |            |       |100.00
+
+Nlocal:           2000 ave        2000 max        2000 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Nghost:           5471 ave        5471 max        5471 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Neighs:         168000 ave      168000 max      168000 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+
+Total # of neighbors = 168000
+Ave neighs/atom = 84
+Neighbor list builds = 0
+Dangerous builds = 0
+
+# Save calculated results
+
+print "${a},${V},${E},${P}" append outputs/fe_eos.csv screen no
+
+print "Completed lattice constant = ${a}"
+Completed lattice constant = 2.78
+
+next            i
+jump            SELF eos_loop
+
+clear
+OMP_NUM_THREADS environment is not set. Defaulting to 1 thread.
+  using 1 OpenMP thread(s) per MPI task
+Loaded 0 plugins from F:\Users\AYUSH\AppData\Local\LAMMPS 30Sep2026 with GUI\plugins
+
+units           metal
+dimension       3
+boundary        p p p
+atom_style      atomic
+
+# Lattice constant sweep
+
+variable        a equal 2.70+(v_i-1)*0.01
+variable        n equal 10
+
+# Construct BCC iron
+
+lattice         bcc ${a}
+lattice         bcc 2.79
+Lattice spacing in x,y,z = 2.79 2.79 2.79
+
+region          whole block 0 ${n} 0 ${n} 0 ${n} units lattice
+region          whole block 0 10 0 ${n} 0 ${n} units lattice
+region          whole block 0 10 0 10 0 ${n} units lattice
+region          whole block 0 10 0 10 0 10 units lattice
+
+create_box      1 whole
+Created orthogonal box = (0 0 0) to (27.9 27.9 27.9)
+  1 by 1 by 1 MPI processor grid
+create_atoms    1 box
+Created 2000 atoms
+  using lattice units in orthogonal box = (0 0 0) to (27.9 27.9 27.9)
+  create_atoms CPU = 0.000 seconds
+
+mass            1 55.845
+
+# EAM potential
+
+pair_style      eam/alloy
+pair_coeff      * * potentials/Fe_Mishin2006.eam.alloy Fe
+
+# Neighbor list
+
+neighbor        2.0 bin
+neigh_modify    every 1 delay 0 check yes
+
+# Calculate physical properties
+
+variable        N equal count(all)
+variable        E equal pe/v_N
+variable        V equal vol/v_N
+variable        P equal press
+
+thermo          1
+
+thermo_style    custom step atoms pe v_E v_V press
+
+# Static energy evaluation
+
+run             0
+WARNING: No fixes with time integration, atoms won't move
+For more information see https://docs.lammps.org/err0028 (src/verlet.cpp:60)
+Neighbor list info ...
+  update: every = 1 steps, delay = 0 steps, check = yes
+  max neighbors/atom: 2000, page size: 100000
+  master list distance cutoff = 7.673367
+  ghost atom cutoff = 7.673367
+  binsize = 3.8366835, bins = 8 8 8
+  1 neighbor lists, perpetual/occasional/extra = 1 0 0
+  (1) pair eam/alloy, perpetual
+      attributes: half, newton on
+      pair build: half/bin/atomonly/newton
+      stencil: half/bin/3d
+      bin: standard
+Per MPI rank memory allocation (min/avg/max) = 3.94 | 3.94 | 3.94 Mbytes
+   Step        Atoms        PotEng          v_E            v_V           Press     
+         0        2000  -8469.4115     -4.2347058      10.858819      169496.27    
+Loop time of 1e-06 on 1 procs for 0 steps with 2000 atoms
+
+0.0% CPU use with 1 MPI tasks x 1 OpenMP threads
+
+MPI task timing breakdown:
+Section |  min time  |  avg time  |  max time  |%varavg| %total
+---------------------------------------------------------------
+Pair    | 0          | 0          | 0          |   0.0 |  0.00
+Neigh   | 0          | 0          | 0          |   0.0 |  0.00
+Comm    | 0          | 0          | 0          |   0.0 |  0.00
+Output  | 0          | 0          | 0          |   0.0 |  0.00
+Modify  | 0          | 0          | 0          |   0.0 |  0.00
+Other   |            | 1e-06      |            |       |100.00
+
+Nlocal:           2000 ave        2000 max        2000 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Nghost:           5471 ave        5471 max        5471 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Neighs:         168000 ave      168000 max      168000 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+
+Total # of neighbors = 168000
+Ave neighs/atom = 84
+Neighbor list builds = 0
+Dangerous builds = 0
+
+# Save calculated results
+
+print "${a},${V},${E},${P}" append outputs/fe_eos.csv screen no
+
+print "Completed lattice constant = ${a}"
+Completed lattice constant = 2.79
+
+next            i
+jump            SELF eos_loop
+
+clear
+OMP_NUM_THREADS environment is not set. Defaulting to 1 thread.
+  using 1 OpenMP thread(s) per MPI task
+Loaded 0 plugins from F:\Users\AYUSH\AppData\Local\LAMMPS 30Sep2026 with GUI\plugins
+
+units           metal
+dimension       3
+boundary        p p p
+atom_style      atomic
+
+# Lattice constant sweep
+
+variable        a equal 2.70+(v_i-1)*0.01
+variable        n equal 10
+
+# Construct BCC iron
+
+lattice         bcc ${a}
+lattice         bcc 2.8
+Lattice spacing in x,y,z = 2.8 2.8 2.8
+
+region          whole block 0 ${n} 0 ${n} 0 ${n} units lattice
+region          whole block 0 10 0 ${n} 0 ${n} units lattice
+region          whole block 0 10 0 10 0 ${n} units lattice
+region          whole block 0 10 0 10 0 10 units lattice
+
+create_box      1 whole
+Created orthogonal box = (0 0 0) to (28 28 28)
+  1 by 1 by 1 MPI processor grid
+create_atoms    1 box
+Created 2000 atoms
+  using lattice units in orthogonal box = (0 0 0) to (28 28 28)
+  create_atoms CPU = 0.000 seconds
+
+mass            1 55.845
+
+# EAM potential
+
+pair_style      eam/alloy
+pair_coeff      * * potentials/Fe_Mishin2006.eam.alloy Fe
+
+# Neighbor list
+
+neighbor        2.0 bin
+neigh_modify    every 1 delay 0 check yes
+
+# Calculate physical properties
+
+variable        N equal count(all)
+variable        E equal pe/v_N
+variable        V equal vol/v_N
+variable        P equal press
+
+thermo          1
+
+thermo_style    custom step atoms pe v_E v_V press
+
+# Static energy evaluation
+
+run             0
+WARNING: No fixes with time integration, atoms won't move
+For more information see https://docs.lammps.org/err0028 (src/verlet.cpp:60)
+Neighbor list info ...
+  update: every = 1 steps, delay = 0 steps, check = yes
+  max neighbors/atom: 2000, page size: 100000
+  master list distance cutoff = 7.673367
+  ghost atom cutoff = 7.673367
+  binsize = 3.8366835, bins = 8 8 8
+  1 neighbor lists, perpetual/occasional/extra = 1 0 0
+  (1) pair eam/alloy, perpetual
+      attributes: half, newton on
+      pair build: half/bin/atomonly/newton
+      stencil: half/bin/3d
+      bin: standard
+Per MPI rank memory allocation (min/avg/max) = 3.94 | 3.94 | 3.94 Mbytes
+   Step        Atoms        PotEng          v_E            v_V           Press     
+         0        2000  -8492.2974     -4.2461487      10.976         143681.78    
+Loop time of 0 on 1 procs for 0 steps with 2000 atoms
+
+0.0% CPU use with 1 MPI tasks x 1 OpenMP threads
+
+MPI task timing breakdown:
+Section |  min time  |  avg time  |  max time  |%varavg| %total
+---------------------------------------------------------------
+Pair    | 0          | 0          | 0          |   0.0 |  0.00
+Neigh   | 0          | 0          | 0          |   0.0 |  0.00
+Comm    | 0          | 0          | 0          |   0.0 |  0.00
+Output  | 0          | 0          | 0          |   0.0 |  0.00
+Modify  | 0          | 0          | 0          |   0.0 |  0.00
+Other   |            | 0          |            |       |  0.00
+
+Nlocal:           2000 ave        2000 max        2000 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Nghost:           5471 ave        5471 max        5471 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Neighs:         168000 ave      168000 max      168000 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+
+Total # of neighbors = 168000
+Ave neighs/atom = 84
+Neighbor list builds = 0
+Dangerous builds = 0
+
+# Save calculated results
+
+print "${a},${V},${E},${P}" append outputs/fe_eos.csv screen no
+
+print "Completed lattice constant = ${a}"
+Completed lattice constant = 2.8
+
+next            i
+jump            SELF eos_loop
+
+clear
+OMP_NUM_THREADS environment is not set. Defaulting to 1 thread.
+  using 1 OpenMP thread(s) per MPI task
+Loaded 0 plugins from F:\Users\AYUSH\AppData\Local\LAMMPS 30Sep2026 with GUI\plugins
+
+units           metal
+dimension       3
+boundary        p p p
+atom_style      atomic
+
+# Lattice constant sweep
+
+variable        a equal 2.70+(v_i-1)*0.01
+variable        n equal 10
+
+# Construct BCC iron
+
+lattice         bcc ${a}
+lattice         bcc 2.81
+Lattice spacing in x,y,z = 2.81 2.81 2.81
+
+region          whole block 0 ${n} 0 ${n} 0 ${n} units lattice
+region          whole block 0 10 0 ${n} 0 ${n} units lattice
+region          whole block 0 10 0 10 0 ${n} units lattice
+region          whole block 0 10 0 10 0 10 units lattice
+
+create_box      1 whole
+Created orthogonal box = (0 0 0) to (28.1 28.1 28.1)
+  1 by 1 by 1 MPI processor grid
+create_atoms    1 box
+Created 2000 atoms
+  using lattice units in orthogonal box = (0 0 0) to (28.1 28.1 28.1)
+  create_atoms CPU = 0.000 seconds
+
+mass            1 55.845
+
+# EAM potential
+
+pair_style      eam/alloy
+pair_coeff      * * potentials/Fe_Mishin2006.eam.alloy Fe
+
+# Neighbor list
+
+neighbor        2.0 bin
+neigh_modify    every 1 delay 0 check yes
+
+# Calculate physical properties
+
+variable        N equal count(all)
+variable        E equal pe/v_N
+variable        V equal vol/v_N
+variable        P equal press
+
+thermo          1
+
+thermo_style    custom step atoms pe v_E v_V press
+
+# Static energy evaluation
+
+run             0
+WARNING: No fixes with time integration, atoms won't move
+For more information see https://docs.lammps.org/err0028 (src/verlet.cpp:60)
+Neighbor list info ...
+  update: every = 1 steps, delay = 0 steps, check = yes
+  max neighbors/atom: 2000, page size: 100000
+  master list distance cutoff = 7.673367
+  ghost atom cutoff = 7.673367
+  binsize = 3.8366835, bins = 8 8 8
+  1 neighbor lists, perpetual/occasional/extra = 1 0 0
+  (1) pair eam/alloy, perpetual
+      attributes: half, newton on
+      pair build: half/bin/atomonly/newton
+      stencil: half/bin/3d
+      bin: standard
+Per MPI rank memory allocation (min/avg/max) = 3.94 | 3.94 | 3.94 Mbytes
+   Step        Atoms        PotEng          v_E            v_V           Press     
+         0        2000  -8511.6438     -4.2558219      11.094021      119188.88    
+Loop time of 1e-06 on 1 procs for 0 steps with 2000 atoms
+
+0.0% CPU use with 1 MPI tasks x 1 OpenMP threads
+
+MPI task timing breakdown:
+Section |  min time  |  avg time  |  max time  |%varavg| %total
+---------------------------------------------------------------
+Pair    | 0          | 0          | 0          |   0.0 |  0.00
+Neigh   | 0          | 0          | 0          |   0.0 |  0.00
+Comm    | 0          | 0          | 0          |   0.0 |  0.00
+Output  | 0          | 0          | 0          |   0.0 |  0.00
+Modify  | 0          | 0          | 0          |   0.0 |  0.00
+Other   |            | 1e-06      |            |       |100.00
+
+Nlocal:           2000 ave        2000 max        2000 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Nghost:           5471 ave        5471 max        5471 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Neighs:         168000 ave      168000 max      168000 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+
+Total # of neighbors = 168000
+Ave neighs/atom = 84
+Neighbor list builds = 0
+Dangerous builds = 0
+
+# Save calculated results
+
+print "${a},${V},${E},${P}" append outputs/fe_eos.csv screen no
+
+print "Completed lattice constant = ${a}"
+Completed lattice constant = 2.81
+
+next            i
+jump            SELF eos_loop
+
+clear
+OMP_NUM_THREADS environment is not set. Defaulting to 1 thread.
+  using 1 OpenMP thread(s) per MPI task
+Loaded 0 plugins from F:\Users\AYUSH\AppData\Local\LAMMPS 30Sep2026 with GUI\plugins
+
+units           metal
+dimension       3
+boundary        p p p
+atom_style      atomic
+
+# Lattice constant sweep
+
+variable        a equal 2.70+(v_i-1)*0.01
+variable        n equal 10
+
+# Construct BCC iron
+
+lattice         bcc ${a}
+lattice         bcc 2.82
+Lattice spacing in x,y,z = 2.82 2.82 2.82
+
+region          whole block 0 ${n} 0 ${n} 0 ${n} units lattice
+region          whole block 0 10 0 ${n} 0 ${n} units lattice
+region          whole block 0 10 0 10 0 ${n} units lattice
+region          whole block 0 10 0 10 0 10 units lattice
+
+create_box      1 whole
+Created orthogonal box = (0 0 0) to (28.2 28.2 28.2)
+  1 by 1 by 1 MPI processor grid
+create_atoms    1 box
+Created 2000 atoms
+  using lattice units in orthogonal box = (0 0 0) to (28.2 28.2 28.2)
+  create_atoms CPU = 0.000 seconds
+
+mass            1 55.845
+
+# EAM potential
+
+pair_style      eam/alloy
+pair_coeff      * * potentials/Fe_Mishin2006.eam.alloy Fe
+
+# Neighbor list
+
+neighbor        2.0 bin
+neigh_modify    every 1 delay 0 check yes
+
+# Calculate physical properties
+
+variable        N equal count(all)
+variable        E equal pe/v_N
+variable        V equal vol/v_N
+variable        P equal press
+
+thermo          1
+
+thermo_style    custom step atoms pe v_E v_V press
+
+# Static energy evaluation
+
+run             0
+WARNING: No fixes with time integration, atoms won't move
+For more information see https://docs.lammps.org/err0028 (src/verlet.cpp:60)
+Neighbor list info ...
+  update: every = 1 steps, delay = 0 steps, check = yes
+  max neighbors/atom: 2000, page size: 100000
+  master list distance cutoff = 7.673367
+  ghost atom cutoff = 7.673367
+  binsize = 3.8366835, bins = 8 8 8
+  1 neighbor lists, perpetual/occasional/extra = 1 0 0
+  (1) pair eam/alloy, perpetual
+      attributes: half, newton on
+      pair build: half/bin/atomonly/newton
+      stencil: half/bin/3d
+      bin: standard
+Per MPI rank memory allocation (min/avg/max) = 3.94 | 3.94 | 3.94 Mbytes
+   Step        Atoms        PotEng          v_E            v_V           Press     
+         0        2000  -8527.5821     -4.263791       11.212884      95853.228    
+Loop time of 1e-06 on 1 procs for 0 steps with 2000 atoms
+
+0.0% CPU use with 1 MPI tasks x 1 OpenMP threads
+
+MPI task timing breakdown:
+Section |  min time  |  avg time  |  max time  |%varavg| %total
+---------------------------------------------------------------
+Pair    | 0          | 0          | 0          |   0.0 |  0.00
+Neigh   | 0          | 0          | 0          |   0.0 |  0.00
+Comm    | 0          | 0          | 0          |   0.0 |  0.00
+Output  | 0          | 0          | 0          |   0.0 |  0.00
+Modify  | 0          | 0          | 0          |   0.0 |  0.00
+Other   |            | 1e-06      |            |       |100.00
+
+Nlocal:           2000 ave        2000 max        2000 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Nghost:           5471 ave        5471 max        5471 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Neighs:         168000 ave      168000 max      168000 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+
+Total # of neighbors = 168000
+Ave neighs/atom = 84
+Neighbor list builds = 0
+Dangerous builds = 0
+
+# Save calculated results
+
+print "${a},${V},${E},${P}" append outputs/fe_eos.csv screen no
+
+print "Completed lattice constant = ${a}"
+Completed lattice constant = 2.82
+
+next            i
+jump            SELF eos_loop
+
+clear
+OMP_NUM_THREADS environment is not set. Defaulting to 1 thread.
+  using 1 OpenMP thread(s) per MPI task
+Loaded 0 plugins from F:\Users\AYUSH\AppData\Local\LAMMPS 30Sep2026 with GUI\plugins
+
+units           metal
+dimension       3
+boundary        p p p
+atom_style      atomic
+
+# Lattice constant sweep
+
+variable        a equal 2.70+(v_i-1)*0.01
+variable        n equal 10
+
+# Construct BCC iron
+
+lattice         bcc ${a}
+lattice         bcc 2.83
+Lattice spacing in x,y,z = 2.83 2.83 2.83
+
+region          whole block 0 ${n} 0 ${n} 0 ${n} units lattice
+region          whole block 0 10 0 ${n} 0 ${n} units lattice
+region          whole block 0 10 0 10 0 ${n} units lattice
+region          whole block 0 10 0 10 0 10 units lattice
+
+create_box      1 whole
+Created orthogonal box = (0 0 0) to (28.3 28.3 28.3)
+  1 by 1 by 1 MPI processor grid
+create_atoms    1 box
+Created 2000 atoms
+  using lattice units in orthogonal box = (0 0 0) to (28.3 28.3 28.3)
+  create_atoms CPU = 0.000 seconds
+
+mass            1 55.845
+
+# EAM potential
+
+pair_style      eam/alloy
+pair_coeff      * * potentials/Fe_Mishin2006.eam.alloy Fe
+
+# Neighbor list
+
+neighbor        2.0 bin
+neigh_modify    every 1 delay 0 check yes
+
+# Calculate physical properties
+
+variable        N equal count(all)
+variable        E equal pe/v_N
+variable        V equal vol/v_N
+variable        P equal press
+
+thermo          1
+
+thermo_style    custom step atoms pe v_E v_V press
+
+# Static energy evaluation
+
+run             0
+WARNING: No fixes with time integration, atoms won't move
+For more information see https://docs.lammps.org/err0028 (src/verlet.cpp:60)
+Neighbor list info ...
+  update: every = 1 steps, delay = 0 steps, check = yes
+  max neighbors/atom: 2000, page size: 100000
+  master list distance cutoff = 7.673367
+  ghost atom cutoff = 7.673367
+  binsize = 3.8366835, bins = 8 8 8
+  1 neighbor lists, perpetual/occasional/extra = 1 0 0
+  (1) pair eam/alloy, perpetual
+      attributes: half, newton on
+      pair build: half/bin/atomonly/newton
+      stencil: half/bin/3d
+      bin: standard
+Per MPI rank memory allocation (min/avg/max) = 3.94 | 3.94 | 3.94 Mbytes
+   Step        Atoms        PotEng          v_E            v_V           Press     
+         0        2000  -8540.2253     -4.2701126      11.332594      73555.776    
+Loop time of 1e-06 on 1 procs for 0 steps with 2000 atoms
+
+0.0% CPU use with 1 MPI tasks x 1 OpenMP threads
+
+MPI task timing breakdown:
+Section |  min time  |  avg time  |  max time  |%varavg| %total
+---------------------------------------------------------------
+Pair    | 0          | 0          | 0          |   0.0 |  0.00
+Neigh   | 0          | 0          | 0          |   0.0 |  0.00
+Comm    | 0          | 0          | 0          |   0.0 |  0.00
+Output  | 0          | 0          | 0          |   0.0 |  0.00
+Modify  | 0          | 0          | 0          |   0.0 |  0.00
+Other   |            | 1e-06      |            |       |100.00
+
+Nlocal:           2000 ave        2000 max        2000 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Nghost:           5471 ave        5471 max        5471 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Neighs:         168000 ave      168000 max      168000 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+
+Total # of neighbors = 168000
+Ave neighs/atom = 84
+Neighbor list builds = 0
+Dangerous builds = 0
+
+# Save calculated results
+
+print "${a},${V},${E},${P}" append outputs/fe_eos.csv screen no
+
+print "Completed lattice constant = ${a}"
+Completed lattice constant = 2.83
+
+next            i
+jump            SELF eos_loop
+
+clear
+OMP_NUM_THREADS environment is not set. Defaulting to 1 thread.
+  using 1 OpenMP thread(s) per MPI task
+Loaded 0 plugins from F:\Users\AYUSH\AppData\Local\LAMMPS 30Sep2026 with GUI\plugins
+
+units           metal
+dimension       3
+boundary        p p p
+atom_style      atomic
+
+# Lattice constant sweep
+
+variable        a equal 2.70+(v_i-1)*0.01
+variable        n equal 10
+
+# Construct BCC iron
+
+lattice         bcc ${a}
+lattice         bcc 2.84
+Lattice spacing in x,y,z = 2.84 2.84 2.84
+
+region          whole block 0 ${n} 0 ${n} 0 ${n} units lattice
+region          whole block 0 10 0 ${n} 0 ${n} units lattice
+region          whole block 0 10 0 10 0 ${n} units lattice
+region          whole block 0 10 0 10 0 10 units lattice
+
+create_box      1 whole
+Created orthogonal box = (0 0 0) to (28.4 28.4 28.4)
+  1 by 1 by 1 MPI processor grid
+create_atoms    1 box
+Created 2000 atoms
+  using lattice units in orthogonal box = (0 0 0) to (28.4 28.4 28.4)
+  create_atoms CPU = 0.000 seconds
+
+mass            1 55.845
+
+# EAM potential
+
+pair_style      eam/alloy
+pair_coeff      * * potentials/Fe_Mishin2006.eam.alloy Fe
+
+# Neighbor list
+
+neighbor        2.0 bin
+neigh_modify    every 1 delay 0 check yes
+
+# Calculate physical properties
+
+variable        N equal count(all)
+variable        E equal pe/v_N
+variable        V equal vol/v_N
+variable        P equal press
+
+thermo          1
+
+thermo_style    custom step atoms pe v_E v_V press
+
+# Static energy evaluation
+
+run             0
+WARNING: No fixes with time integration, atoms won't move
+For more information see https://docs.lammps.org/err0028 (src/verlet.cpp:60)
+Neighbor list info ...
+  update: every = 1 steps, delay = 0 steps, check = yes
+  max neighbors/atom: 2000, page size: 100000
+  master list distance cutoff = 7.673367
+  ghost atom cutoff = 7.673367
+  binsize = 3.8366835, bins = 8 8 8
+  1 neighbor lists, perpetual/occasional/extra = 1 0 0
+  (1) pair eam/alloy, perpetual
+      attributes: half, newton on
+      pair build: half/bin/atomonly/newton
+      stencil: half/bin/3d
+      bin: standard
+Per MPI rank memory allocation (min/avg/max) = 3.94 | 3.94 | 3.94 Mbytes
+   Step        Atoms        PotEng          v_E            v_V           Press     
+         0        2000  -8549.677      -4.2748385      11.453152      52237.29     
+Loop time of 1e-06 on 1 procs for 0 steps with 2000 atoms
+
+0.0% CPU use with 1 MPI tasks x 1 OpenMP threads
+
+MPI task timing breakdown:
+Section |  min time  |  avg time  |  max time  |%varavg| %total
+---------------------------------------------------------------
+Pair    | 0          | 0          | 0          |   0.0 |  0.00
+Neigh   | 0          | 0          | 0          |   0.0 |  0.00
+Comm    | 0          | 0          | 0          |   0.0 |  0.00
+Output  | 0          | 0          | 0          |   0.0 |  0.00
+Modify  | 0          | 0          | 0          |   0.0 |  0.00
+Other   |            | 1e-06      |            |       |100.00
+
+Nlocal:           2000 ave        2000 max        2000 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Nghost:           5471 ave        5471 max        5471 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Neighs:         168000 ave      168000 max      168000 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+
+Total # of neighbors = 168000
+Ave neighs/atom = 84
+Neighbor list builds = 0
+Dangerous builds = 0
+
+# Save calculated results
+
+print "${a},${V},${E},${P}" append outputs/fe_eos.csv screen no
+
+print "Completed lattice constant = ${a}"
+Completed lattice constant = 2.84
+
+next            i
+jump            SELF eos_loop
+
+clear
+OMP_NUM_THREADS environment is not set. Defaulting to 1 thread.
+  using 1 OpenMP thread(s) per MPI task
+Loaded 0 plugins from F:\Users\AYUSH\AppData\Local\LAMMPS 30Sep2026 with GUI\plugins
+
+units           metal
+dimension       3
+boundary        p p p
+atom_style      atomic
+
+# Lattice constant sweep
+
+variable        a equal 2.70+(v_i-1)*0.01
+variable        n equal 10
+
+# Construct BCC iron
+
+lattice         bcc ${a}
+lattice         bcc 2.85
+Lattice spacing in x,y,z = 2.85 2.85 2.85
+
+region          whole block 0 ${n} 0 ${n} 0 ${n} units lattice
+region          whole block 0 10 0 ${n} 0 ${n} units lattice
+region          whole block 0 10 0 10 0 ${n} units lattice
+region          whole block 0 10 0 10 0 10 units lattice
+
+create_box      1 whole
+Created orthogonal box = (0 0 0) to (28.5 28.5 28.5)
+  1 by 1 by 1 MPI processor grid
+create_atoms    1 box
+Created 2000 atoms
+  using lattice units in orthogonal box = (0 0 0) to (28.5 28.5 28.5)
+  create_atoms CPU = 0.001 seconds
+
+mass            1 55.845
+
+# EAM potential
+
+pair_style      eam/alloy
+pair_coeff      * * potentials/Fe_Mishin2006.eam.alloy Fe
+
+# Neighbor list
+
+neighbor        2.0 bin
+neigh_modify    every 1 delay 0 check yes
+
+# Calculate physical properties
+
+variable        N equal count(all)
+variable        E equal pe/v_N
+variable        V equal vol/v_N
+variable        P equal press
+
+thermo          1
+
+thermo_style    custom step atoms pe v_E v_V press
+
+# Static energy evaluation
+
+run             0
+WARNING: No fixes with time integration, atoms won't move
+For more information see https://docs.lammps.org/err0028 (src/verlet.cpp:60)
+Neighbor list info ...
+  update: every = 1 steps, delay = 0 steps, check = yes
+  max neighbors/atom: 2000, page size: 100000
+  master list distance cutoff = 7.673367
+  ghost atom cutoff = 7.673367
+  binsize = 3.8366835, bins = 8 8 8
+  1 neighbor lists, perpetual/occasional/extra = 1 0 0
+  (1) pair eam/alloy, perpetual
+      attributes: half, newton on
+      pair build: half/bin/atomonly/newton
+      stencil: half/bin/3d
+      bin: standard
+Per MPI rank memory allocation (min/avg/max) = 3.94 | 3.94 | 3.94 Mbytes
+   Step        Atoms        PotEng          v_E            v_V           Press     
+         0        2000  -8556.0351     -4.2780176      11.574563      31838.468    
+Loop time of 1e-06 on 1 procs for 0 steps with 2000 atoms
+
+0.0% CPU use with 1 MPI tasks x 1 OpenMP threads
+
+MPI task timing breakdown:
+Section |  min time  |  avg time  |  max time  |%varavg| %total
+---------------------------------------------------------------
+Pair    | 0          | 0          | 0          |   0.0 |  0.00
+Neigh   | 0          | 0          | 0          |   0.0 |  0.00
+Comm    | 0          | 0          | 0          |   0.0 |  0.00
+Output  | 0          | 0          | 0          |   0.0 |  0.00
+Modify  | 0          | 0          | 0          |   0.0 |  0.00
+Other   |            | 1e-06      |            |       |100.00
+
+Nlocal:           2000 ave        2000 max        2000 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Nghost:           5471 ave        5471 max        5471 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Neighs:         168000 ave      168000 max      168000 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+
+Total # of neighbors = 168000
+Ave neighs/atom = 84
+Neighbor list builds = 0
+Dangerous builds = 0
+
+# Save calculated results
+
+print "${a},${V},${E},${P}" append outputs/fe_eos.csv screen no
+
+print "Completed lattice constant = ${a}"
+Completed lattice constant = 2.85
+
+next            i
+jump            SELF eos_loop
+
+clear
+OMP_NUM_THREADS environment is not set. Defaulting to 1 thread.
+  using 1 OpenMP thread(s) per MPI task
+Loaded 0 plugins from F:\Users\AYUSH\AppData\Local\LAMMPS 30Sep2026 with GUI\plugins
+
+units           metal
+dimension       3
+boundary        p p p
+atom_style      atomic
+
+# Lattice constant sweep
+
+variable        a equal 2.70+(v_i-1)*0.01
+variable        n equal 10
+
+# Construct BCC iron
+
+lattice         bcc ${a}
+lattice         bcc 2.86
+Lattice spacing in x,y,z = 2.86 2.86 2.86
+
+region          whole block 0 ${n} 0 ${n} 0 ${n} units lattice
+region          whole block 0 10 0 ${n} 0 ${n} units lattice
+region          whole block 0 10 0 10 0 ${n} units lattice
+region          whole block 0 10 0 10 0 10 units lattice
+
+create_box      1 whole
+Created orthogonal box = (0 0 0) to (28.6 28.6 28.6)
+  1 by 1 by 1 MPI processor grid
+create_atoms    1 box
+Created 2000 atoms
+  using lattice units in orthogonal box = (0 0 0) to (28.6 28.6 28.6)
+  create_atoms CPU = 0.001 seconds
+
+mass            1 55.845
+
+# EAM potential
+
+pair_style      eam/alloy
+pair_coeff      * * potentials/Fe_Mishin2006.eam.alloy Fe
+
+# Neighbor list
+
+neighbor        2.0 bin
+neigh_modify    every 1 delay 0 check yes
+
+# Calculate physical properties
+
+variable        N equal count(all)
+variable        E equal pe/v_N
+variable        V equal vol/v_N
+variable        P equal press
+
+thermo          1
+
+thermo_style    custom step atoms pe v_E v_V press
+
+# Static energy evaluation
+
+run             0
+WARNING: No fixes with time integration, atoms won't move
+For more information see https://docs.lammps.org/err0028 (src/verlet.cpp:60)
+Neighbor list info ...
+  update: every = 1 steps, delay = 0 steps, check = yes
+  max neighbors/atom: 2000, page size: 100000
+  master list distance cutoff = 7.673367
+  ghost atom cutoff = 7.673367
+  binsize = 3.8366835, bins = 8 8 8
+  1 neighbor lists, perpetual/occasional/extra = 1 0 0
+  (1) pair eam/alloy, perpetual
+      attributes: half, newton on
+      pair build: half/bin/atomonly/newton
+      stencil: half/bin/3d
+      bin: standard
+Per MPI rank memory allocation (min/avg/max) = 3.94 | 3.94 | 3.94 Mbytes
+   Step        Atoms        PotEng          v_E            v_V           Press     
+         0        2000  -8559.3903     -4.2796952      11.696828      12286.362    
+Loop time of 0 on 1 procs for 0 steps with 2000 atoms
+
+0.0% CPU use with 1 MPI tasks x 1 OpenMP threads
+
+MPI task timing breakdown:
+Section |  min time  |  avg time  |  max time  |%varavg| %total
+---------------------------------------------------------------
+Pair    | 0          | 0          | 0          |   0.0 |  0.00
+Neigh   | 0          | 0          | 0          |   0.0 |  0.00
+Comm    | 0          | 0          | 0          |   0.0 |  0.00
+Output  | 0          | 0          | 0          |   0.0 |  0.00
+Modify  | 0          | 0          | 0          |   0.0 |  0.00
+Other   |            | 0          |            |       |  0.00
+
+Nlocal:           2000 ave        2000 max        2000 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Nghost:           5471 ave        5471 max        5471 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Neighs:         168000 ave      168000 max      168000 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+
+Total # of neighbors = 168000
+Ave neighs/atom = 84
+Neighbor list builds = 0
+Dangerous builds = 0
+
+# Save calculated results
+
+print "${a},${V},${E},${P}" append outputs/fe_eos.csv screen no
+
+print "Completed lattice constant = ${a}"
+Completed lattice constant = 2.86
+
+next            i
+jump            SELF eos_loop
+
+clear
+OMP_NUM_THREADS environment is not set. Defaulting to 1 thread.
+  using 1 OpenMP thread(s) per MPI task
+Loaded 0 plugins from F:\Users\AYUSH\AppData\Local\LAMMPS 30Sep2026 with GUI\plugins
+
+units           metal
+dimension       3
+boundary        p p p
+atom_style      atomic
+
+# Lattice constant sweep
+
+variable        a equal 2.70+(v_i-1)*0.01
+variable        n equal 10
+
+# Construct BCC iron
+
+lattice         bcc ${a}
+lattice         bcc 2.87
+Lattice spacing in x,y,z = 2.87 2.87 2.87
+
+region          whole block 0 ${n} 0 ${n} 0 ${n} units lattice
+region          whole block 0 10 0 ${n} 0 ${n} units lattice
+region          whole block 0 10 0 10 0 ${n} units lattice
+region          whole block 0 10 0 10 0 10 units lattice
+
+create_box      1 whole
+Created orthogonal box = (0 0 0) to (28.7 28.7 28.7)
+  1 by 1 by 1 MPI processor grid
+create_atoms    1 box
+Created 2000 atoms
+  using lattice units in orthogonal box = (0 0 0) to (28.7 28.7 28.7)
+  create_atoms CPU = 0.000 seconds
+
+mass            1 55.845
+
+# EAM potential
+
+pair_style      eam/alloy
+pair_coeff      * * potentials/Fe_Mishin2006.eam.alloy Fe
+
+# Neighbor list
+
+neighbor        2.0 bin
+neigh_modify    every 1 delay 0 check yes
+
+# Calculate physical properties
+
+variable        N equal count(all)
+variable        E equal pe/v_N
+variable        V equal vol/v_N
+variable        P equal press
+
+thermo          1
+
+thermo_style    custom step atoms pe v_E v_V press
+
+# Static energy evaluation
+
+run             0
+WARNING: No fixes with time integration, atoms won't move
+For more information see https://docs.lammps.org/err0028 (src/verlet.cpp:60)
+Neighbor list info ...
+  update: every = 1 steps, delay = 0 steps, check = yes
+  max neighbors/atom: 2000, page size: 100000
+  master list distance cutoff = 7.673367
+  ghost atom cutoff = 7.673367
+  binsize = 3.8366835, bins = 8 8 8
+  1 neighbor lists, perpetual/occasional/extra = 1 0 0
+  (1) pair eam/alloy, perpetual
+      attributes: half, newton on
+      pair build: half/bin/atomonly/newton
+      stencil: half/bin/3d
+      bin: standard
+Per MPI rank memory allocation (min/avg/max) = 3.94 | 3.94 | 3.94 Mbytes
+   Step        Atoms        PotEng          v_E            v_V           Press     
+         0        2000  -8559.8248     -4.2799124      11.819952     -6485.0518    
+Loop time of 0 on 1 procs for 0 steps with 2000 atoms
+
+0.0% CPU use with 1 MPI tasks x 1 OpenMP threads
+
+MPI task timing breakdown:
+Section |  min time  |  avg time  |  max time  |%varavg| %total
+---------------------------------------------------------------
+Pair    | 0          | 0          | 0          |   0.0 |  0.00
+Neigh   | 0          | 0          | 0          |   0.0 |  0.00
+Comm    | 0          | 0          | 0          |   0.0 |  0.00
+Output  | 0          | 0          | 0          |   0.0 |  0.00
+Modify  | 0          | 0          | 0          |   0.0 |  0.00
+Other   |            | 0          |            |       |  0.00
+
+Nlocal:           2000 ave        2000 max        2000 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Nghost:           5471 ave        5471 max        5471 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Neighs:         168000 ave      168000 max      168000 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+
+Total # of neighbors = 168000
+Ave neighs/atom = 84
+Neighbor list builds = 0
+Dangerous builds = 0
+
+# Save calculated results
+
+print "${a},${V},${E},${P}" append outputs/fe_eos.csv screen no
+
+print "Completed lattice constant = ${a}"
+Completed lattice constant = 2.87
+
+next            i
+jump            SELF eos_loop
+
+clear
+OMP_NUM_THREADS environment is not set. Defaulting to 1 thread.
+  using 1 OpenMP thread(s) per MPI task
+Loaded 0 plugins from F:\Users\AYUSH\AppData\Local\LAMMPS 30Sep2026 with GUI\plugins
+
+units           metal
+dimension       3
+boundary        p p p
+atom_style      atomic
+
+# Lattice constant sweep
+
+variable        a equal 2.70+(v_i-1)*0.01
+variable        n equal 10
+
+# Construct BCC iron
+
+lattice         bcc ${a}
+lattice         bcc 2.88
+Lattice spacing in x,y,z = 2.88 2.88 2.88
+
+region          whole block 0 ${n} 0 ${n} 0 ${n} units lattice
+region          whole block 0 10 0 ${n} 0 ${n} units lattice
+region          whole block 0 10 0 10 0 ${n} units lattice
+region          whole block 0 10 0 10 0 10 units lattice
+
+create_box      1 whole
+Created orthogonal box = (0 0 0) to (28.8 28.8 28.8)
+  1 by 1 by 1 MPI processor grid
+create_atoms    1 box
+Created 2000 atoms
+  using lattice units in orthogonal box = (0 0 0) to (28.8 28.8 28.8)
+  create_atoms CPU = 0.001 seconds
+
+mass            1 55.845
+
+# EAM potential
+
+pair_style      eam/alloy
+pair_coeff      * * potentials/Fe_Mishin2006.eam.alloy Fe
+
+# Neighbor list
+
+neighbor        2.0 bin
+neigh_modify    every 1 delay 0 check yes
+
+# Calculate physical properties
+
+variable        N equal count(all)
+variable        E equal pe/v_N
+variable        V equal vol/v_N
+variable        P equal press
+
+thermo          1
+
+thermo_style    custom step atoms pe v_E v_V press
+
+# Static energy evaluation
+
+run             0
+WARNING: No fixes with time integration, atoms won't move
+For more information see https://docs.lammps.org/err0028 (src/verlet.cpp:60)
+Neighbor list info ...
+  update: every = 1 steps, delay = 0 steps, check = yes
+  max neighbors/atom: 2000, page size: 100000
+  master list distance cutoff = 7.673367
+  ghost atom cutoff = 7.673367
+  binsize = 3.8366835, bins = 8 8 8
+  1 neighbor lists, perpetual/occasional/extra = 1 0 0
+  (1) pair eam/alloy, perpetual
+      attributes: half, newton on
+      pair build: half/bin/atomonly/newton
+      stencil: half/bin/3d
+      bin: standard
+Per MPI rank memory allocation (min/avg/max) = 3.94 | 3.94 | 3.94 Mbytes
+   Step        Atoms        PotEng          v_E            v_V           Press     
+         0        2000  -8557.4139     -4.2787069      11.943936     -24532.936    
+Loop time of 1e-06 on 1 procs for 0 steps with 2000 atoms
+
+0.0% CPU use with 1 MPI tasks x 1 OpenMP threads
+
+MPI task timing breakdown:
+Section |  min time  |  avg time  |  max time  |%varavg| %total
+---------------------------------------------------------------
+Pair    | 0          | 0          | 0          |   0.0 |  0.00
+Neigh   | 0          | 0          | 0          |   0.0 |  0.00
+Comm    | 0          | 0          | 0          |   0.0 |  0.00
+Output  | 0          | 0          | 0          |   0.0 |  0.00
+Modify  | 0          | 0          | 0          |   0.0 |  0.00
+Other   |            | 1e-06      |            |       |100.00
+
+Nlocal:           2000 ave        2000 max        2000 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Nghost:           5471 ave        5471 max        5471 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Neighs:         168000 ave      168000 max      168000 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+
+Total # of neighbors = 168000
+Ave neighs/atom = 84
+Neighbor list builds = 0
+Dangerous builds = 0
+
+# Save calculated results
+
+print "${a},${V},${E},${P}" append outputs/fe_eos.csv screen no
+
+print "Completed lattice constant = ${a}"
+Completed lattice constant = 2.88
+
+next            i
+jump            SELF eos_loop
+
+clear
+OMP_NUM_THREADS environment is not set. Defaulting to 1 thread.
+  using 1 OpenMP thread(s) per MPI task
+Loaded 0 plugins from F:\Users\AYUSH\AppData\Local\LAMMPS 30Sep2026 with GUI\plugins
+
+units           metal
+dimension       3
+boundary        p p p
+atom_style      atomic
+
+# Lattice constant sweep
+
+variable        a equal 2.70+(v_i-1)*0.01
+variable        n equal 10
+
+# Construct BCC iron
+
+lattice         bcc ${a}
+lattice         bcc 2.89
+Lattice spacing in x,y,z = 2.89 2.89 2.89
+
+region          whole block 0 ${n} 0 ${n} 0 ${n} units lattice
+region          whole block 0 10 0 ${n} 0 ${n} units lattice
+region          whole block 0 10 0 10 0 ${n} units lattice
+region          whole block 0 10 0 10 0 10 units lattice
+
+create_box      1 whole
+Created orthogonal box = (0 0 0) to (28.9 28.9 28.9)
+  1 by 1 by 1 MPI processor grid
+create_atoms    1 box
+Created 2000 atoms
+  using lattice units in orthogonal box = (0 0 0) to (28.9 28.9 28.9)
+  create_atoms CPU = 0.000 seconds
+
+mass            1 55.845
+
+# EAM potential
+
+pair_style      eam/alloy
+pair_coeff      * * potentials/Fe_Mishin2006.eam.alloy Fe
+
+# Neighbor list
+
+neighbor        2.0 bin
+neigh_modify    every 1 delay 0 check yes
+
+# Calculate physical properties
+
+variable        N equal count(all)
+variable        E equal pe/v_N
+variable        V equal vol/v_N
+variable        P equal press
+
+thermo          1
+
+thermo_style    custom step atoms pe v_E v_V press
+
+# Static energy evaluation
+
+run             0
+WARNING: No fixes with time integration, atoms won't move
+For more information see https://docs.lammps.org/err0028 (src/verlet.cpp:60)
+Neighbor list info ...
+  update: every = 1 steps, delay = 0 steps, check = yes
+  max neighbors/atom: 2000, page size: 100000
+  master list distance cutoff = 7.673367
+  ghost atom cutoff = 7.673367
+  binsize = 3.8366835, bins = 8 8 8
+  1 neighbor lists, perpetual/occasional/extra = 1 0 0
+  (1) pair eam/alloy, perpetual
+      attributes: half, newton on
+      pair build: half/bin/atomonly/newton
+      stencil: half/bin/3d
+      bin: standard
+Per MPI rank memory allocation (min/avg/max) = 3.94 | 3.94 | 3.94 Mbytes
+   Step        Atoms        PotEng          v_E            v_V           Press     
+         0        2000  -8552.2267     -4.2761133      12.068785     -41905.171    
+Loop time of 2e-06 on 1 procs for 0 steps with 2000 atoms
+
+0.0% CPU use with 1 MPI tasks x 1 OpenMP threads
+
+MPI task timing breakdown:
+Section |  min time  |  avg time  |  max time  |%varavg| %total
+---------------------------------------------------------------
+Pair    | 0          | 0          | 0          |   0.0 |  0.00
+Neigh   | 0          | 0          | 0          |   0.0 |  0.00
+Comm    | 0          | 0          | 0          |   0.0 |  0.00
+Output  | 0          | 0          | 0          |   0.0 |  0.00
+Modify  | 0          | 0          | 0          |   0.0 |  0.00
+Other   |            | 2e-06      |            |       |100.00
+
+Nlocal:           2000 ave        2000 max        2000 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Nghost:           5471 ave        5471 max        5471 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Neighs:         168000 ave      168000 max      168000 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+
+Total # of neighbors = 168000
+Ave neighs/atom = 84
+Neighbor list builds = 0
+Dangerous builds = 0
+
+# Save calculated results
+
+print "${a},${V},${E},${P}" append outputs/fe_eos.csv screen no
+
+print "Completed lattice constant = ${a}"
+Completed lattice constant = 2.89
+
+next            i
+jump            SELF eos_loop
+
+clear
+OMP_NUM_THREADS environment is not set. Defaulting to 1 thread.
+  using 1 OpenMP thread(s) per MPI task
+Loaded 0 plugins from F:\Users\AYUSH\AppData\Local\LAMMPS 30Sep2026 with GUI\plugins
+
+units           metal
+dimension       3
+boundary        p p p
+atom_style      atomic
+
+# Lattice constant sweep
+
+variable        a equal 2.70+(v_i-1)*0.01
+variable        n equal 10
+
+# Construct BCC iron
+
+lattice         bcc ${a}
+lattice         bcc 2.9
+Lattice spacing in x,y,z = 2.9 2.9 2.9
+
+region          whole block 0 ${n} 0 ${n} 0 ${n} units lattice
+region          whole block 0 10 0 ${n} 0 ${n} units lattice
+region          whole block 0 10 0 10 0 ${n} units lattice
+region          whole block 0 10 0 10 0 10 units lattice
+
+create_box      1 whole
+Created orthogonal box = (0 0 0) to (29 29 29)
+  1 by 1 by 1 MPI processor grid
+create_atoms    1 box
+Created 2000 atoms
+  using lattice units in orthogonal box = (0 0 0) to (29 29 29)
+  create_atoms CPU = 0.000 seconds
+
+mass            1 55.845
+
+# EAM potential
+
+pair_style      eam/alloy
+pair_coeff      * * potentials/Fe_Mishin2006.eam.alloy Fe
+
+# Neighbor list
+
+neighbor        2.0 bin
+neigh_modify    every 1 delay 0 check yes
+
+# Calculate physical properties
+
+variable        N equal count(all)
+variable        E equal pe/v_N
+variable        V equal vol/v_N
+variable        P equal press
+
+thermo          1
+
+thermo_style    custom step atoms pe v_E v_V press
+
+# Static energy evaluation
+
+run             0
+WARNING: No fixes with time integration, atoms won't move
+For more information see https://docs.lammps.org/err0028 (src/verlet.cpp:60)
+Neighbor list info ...
+  update: every = 1 steps, delay = 0 steps, check = yes
+  max neighbors/atom: 2000, page size: 100000
+  master list distance cutoff = 7.673367
+  ghost atom cutoff = 7.673367
+  binsize = 3.8366835, bins = 8 8 8
+  1 neighbor lists, perpetual/occasional/extra = 1 0 0
+  (1) pair eam/alloy, perpetual
+      attributes: half, newton on
+      pair build: half/bin/atomonly/newton
+      stencil: half/bin/3d
+      bin: standard
+Per MPI rank memory allocation (min/avg/max) = 3.94 | 3.94 | 3.94 Mbytes
+   Step        Atoms        PotEng          v_E            v_V           Press     
+         0        2000  -8544.3278     -4.2721639      12.1945       -58639.271    
+Loop time of 1e-06 on 1 procs for 0 steps with 2000 atoms
+
+0.0% CPU use with 1 MPI tasks x 1 OpenMP threads
+
+MPI task timing breakdown:
+Section |  min time  |  avg time  |  max time  |%varavg| %total
+---------------------------------------------------------------
+Pair    | 0          | 0          | 0          |   0.0 |  0.00
+Neigh   | 0          | 0          | 0          |   0.0 |  0.00
+Comm    | 0          | 0          | 0          |   0.0 |  0.00
+Output  | 0          | 0          | 0          |   0.0 |  0.00
+Modify  | 0          | 0          | 0          |   0.0 |  0.00
+Other   |            | 1e-06      |            |       |100.00
+
+Nlocal:           2000 ave        2000 max        2000 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Nghost:           5471 ave        5471 max        5471 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Neighs:         168000 ave      168000 max      168000 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+
+Total # of neighbors = 168000
+Ave neighs/atom = 84
+Neighbor list builds = 0
+Dangerous builds = 0
+
+# Save calculated results
+
+print "${a},${V},${E},${P}" append outputs/fe_eos.csv screen no
+
+print "Completed lattice constant = ${a}"
+Completed lattice constant = 2.9
+
+next            i
+jump            SELF eos_loop
+
+clear
+OMP_NUM_THREADS environment is not set. Defaulting to 1 thread.
+  using 1 OpenMP thread(s) per MPI task
+Loaded 0 plugins from F:\Users\AYUSH\AppData\Local\LAMMPS 30Sep2026 with GUI\plugins
+
+units           metal
+dimension       3
+boundary        p p p
+atom_style      atomic
+
+# Lattice constant sweep
+
+variable        a equal 2.70+(v_i-1)*0.01
+variable        n equal 10
+
+# Construct BCC iron
+
+lattice         bcc ${a}
+lattice         bcc 2.91
+Lattice spacing in x,y,z = 2.91 2.91 2.91
+
+region          whole block 0 ${n} 0 ${n} 0 ${n} units lattice
+region          whole block 0 10 0 ${n} 0 ${n} units lattice
+region          whole block 0 10 0 10 0 ${n} units lattice
+region          whole block 0 10 0 10 0 10 units lattice
+
+create_box      1 whole
+Created orthogonal box = (0 0 0) to (29.1 29.1 29.1)
+  1 by 1 by 1 MPI processor grid
+create_atoms    1 box
+Created 2000 atoms
+  using lattice units in orthogonal box = (0 0 0) to (29.1 29.1 29.1)
+  create_atoms CPU = 0.001 seconds
+
+mass            1 55.845
+
+# EAM potential
+
+pair_style      eam/alloy
+pair_coeff      * * potentials/Fe_Mishin2006.eam.alloy Fe
+
+# Neighbor list
+
+neighbor        2.0 bin
+neigh_modify    every 1 delay 0 check yes
+
+# Calculate physical properties
+
+variable        N equal count(all)
+variable        E equal pe/v_N
+variable        V equal vol/v_N
+variable        P equal press
+
+thermo          1
+
+thermo_style    custom step atoms pe v_E v_V press
+
+# Static energy evaluation
+
+run             0
+WARNING: No fixes with time integration, atoms won't move
+For more information see https://docs.lammps.org/err0028 (src/verlet.cpp:60)
+Neighbor list info ...
+  update: every = 1 steps, delay = 0 steps, check = yes
+  max neighbors/atom: 2000, page size: 100000
+  master list distance cutoff = 7.673367
+  ghost atom cutoff = 7.673367
+  binsize = 3.8366835, bins = 8 8 8
+  1 neighbor lists, perpetual/occasional/extra = 1 0 0
+  (1) pair eam/alloy, perpetual
+      attributes: half, newton on
+      pair build: half/bin/atomonly/newton
+      stencil: half/bin/3d
+      bin: standard
+Per MPI rank memory allocation (min/avg/max) = 3.94 | 3.94 | 3.94 Mbytes
+   Step        Atoms        PotEng          v_E            v_V           Press     
+         0        2000  -8533.7785     -4.2668893      12.321086     -74763.036    
+Loop time of 1e-06 on 1 procs for 0 steps with 2000 atoms
+
+0.0% CPU use with 1 MPI tasks x 1 OpenMP threads
+
+MPI task timing breakdown:
+Section |  min time  |  avg time  |  max time  |%varavg| %total
+---------------------------------------------------------------
+Pair    | 0          | 0          | 0          |   0.0 |  0.00
+Neigh   | 0          | 0          | 0          |   0.0 |  0.00
+Comm    | 0          | 0          | 0          |   0.0 |  0.00
+Output  | 0          | 0          | 0          |   0.0 |  0.00
+Modify  | 0          | 0          | 0          |   0.0 |  0.00
+Other   |            | 1e-06      |            |       |100.00
+
+Nlocal:           2000 ave        2000 max        2000 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Nghost:           5471 ave        5471 max        5471 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Neighs:         168000 ave      168000 max      168000 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+
+Total # of neighbors = 168000
+Ave neighs/atom = 84
+Neighbor list builds = 0
+Dangerous builds = 0
+
+# Save calculated results
+
+print "${a},${V},${E},${P}" append outputs/fe_eos.csv screen no
+
+print "Completed lattice constant = ${a}"
+Completed lattice constant = 2.91
+
+next            i
+jump            SELF eos_loop
+
+clear
+OMP_NUM_THREADS environment is not set. Defaulting to 1 thread.
+  using 1 OpenMP thread(s) per MPI task
+Loaded 0 plugins from F:\Users\AYUSH\AppData\Local\LAMMPS 30Sep2026 with GUI\plugins
+
+units           metal
+dimension       3
+boundary        p p p
+atom_style      atomic
+
+# Lattice constant sweep
+
+variable        a equal 2.70+(v_i-1)*0.01
+variable        n equal 10
+
+# Construct BCC iron
+
+lattice         bcc ${a}
+lattice         bcc 2.92
+Lattice spacing in x,y,z = 2.92 2.92 2.92
+
+region          whole block 0 ${n} 0 ${n} 0 ${n} units lattice
+region          whole block 0 10 0 ${n} 0 ${n} units lattice
+region          whole block 0 10 0 10 0 ${n} units lattice
+region          whole block 0 10 0 10 0 10 units lattice
+
+create_box      1 whole
+Created orthogonal box = (0 0 0) to (29.2 29.2 29.2)
+  1 by 1 by 1 MPI processor grid
+create_atoms    1 box
+Created 2000 atoms
+  using lattice units in orthogonal box = (0 0 0) to (29.2 29.2 29.2)
+  create_atoms CPU = 0.000 seconds
+
+mass            1 55.845
+
+# EAM potential
+
+pair_style      eam/alloy
+pair_coeff      * * potentials/Fe_Mishin2006.eam.alloy Fe
+
+# Neighbor list
+
+neighbor        2.0 bin
+neigh_modify    every 1 delay 0 check yes
+
+# Calculate physical properties
+
+variable        N equal count(all)
+variable        E equal pe/v_N
+variable        V equal vol/v_N
+variable        P equal press
+
+thermo          1
+
+thermo_style    custom step atoms pe v_E v_V press
+
+# Static energy evaluation
+
+run             0
+WARNING: No fixes with time integration, atoms won't move
+For more information see https://docs.lammps.org/err0028 (src/verlet.cpp:60)
+Neighbor list info ...
+  update: every = 1 steps, delay = 0 steps, check = yes
+  max neighbors/atom: 2000, page size: 100000
+  master list distance cutoff = 7.673367
+  ghost atom cutoff = 7.673367
+  binsize = 3.8366835, bins = 8 8 8
+  1 neighbor lists, perpetual/occasional/extra = 1 0 0
+  (1) pair eam/alloy, perpetual
+      attributes: half, newton on
+      pair build: half/bin/atomonly/newton
+      stencil: half/bin/3d
+      bin: standard
+Per MPI rank memory allocation (min/avg/max) = 3.94 | 3.94 | 3.94 Mbytes
+   Step        Atoms        PotEng          v_E            v_V           Press     
+         0        2000  -8520.6384     -4.2603192      12.448544     -90294.288    
+Loop time of 1e-06 on 1 procs for 0 steps with 2000 atoms
+
+0.0% CPU use with 1 MPI tasks x 1 OpenMP threads
+
+MPI task timing breakdown:
+Section |  min time  |  avg time  |  max time  |%varavg| %total
+---------------------------------------------------------------
+Pair    | 0          | 0          | 0          |   0.0 |  0.00
+Neigh   | 0          | 0          | 0          |   0.0 |  0.00
+Comm    | 0          | 0          | 0          |   0.0 |  0.00
+Output  | 0          | 0          | 0          |   0.0 |  0.00
+Modify  | 0          | 0          | 0          |   0.0 |  0.00
+Other   |            | 1e-06      |            |       |100.00
+
+Nlocal:           2000 ave        2000 max        2000 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Nghost:           5471 ave        5471 max        5471 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Neighs:         168000 ave      168000 max      168000 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+
+Total # of neighbors = 168000
+Ave neighs/atom = 84
+Neighbor list builds = 0
+Dangerous builds = 0
+
+# Save calculated results
+
+print "${a},${V},${E},${P}" append outputs/fe_eos.csv screen no
+
+print "Completed lattice constant = ${a}"
+Completed lattice constant = 2.92
+
+next            i
+jump            SELF eos_loop
+
+clear
+OMP_NUM_THREADS environment is not set. Defaulting to 1 thread.
+  using 1 OpenMP thread(s) per MPI task
+Loaded 0 plugins from F:\Users\AYUSH\AppData\Local\LAMMPS 30Sep2026 with GUI\plugins
+
+units           metal
+dimension       3
+boundary        p p p
+atom_style      atomic
+
+# Lattice constant sweep
+
+variable        a equal 2.70+(v_i-1)*0.01
+variable        n equal 10
+
+# Construct BCC iron
+
+lattice         bcc ${a}
+lattice         bcc 2.93
+Lattice spacing in x,y,z = 2.93 2.93 2.93
+
+region          whole block 0 ${n} 0 ${n} 0 ${n} units lattice
+region          whole block 0 10 0 ${n} 0 ${n} units lattice
+region          whole block 0 10 0 10 0 ${n} units lattice
+region          whole block 0 10 0 10 0 10 units lattice
+
+create_box      1 whole
+Created orthogonal box = (0 0 0) to (29.3 29.3 29.3)
+  1 by 1 by 1 MPI processor grid
+create_atoms    1 box
+Created 2000 atoms
+  using lattice units in orthogonal box = (0 0 0) to (29.3 29.3 29.3)
+  create_atoms CPU = 0.000 seconds
+
+mass            1 55.845
+
+# EAM potential
+
+pair_style      eam/alloy
+pair_coeff      * * potentials/Fe_Mishin2006.eam.alloy Fe
+
+# Neighbor list
+
+neighbor        2.0 bin
+neigh_modify    every 1 delay 0 check yes
+
+# Calculate physical properties
+
+variable        N equal count(all)
+variable        E equal pe/v_N
+variable        V equal vol/v_N
+variable        P equal press
+
+thermo          1
+
+thermo_style    custom step atoms pe v_E v_V press
+
+# Static energy evaluation
+
+run             0
+WARNING: No fixes with time integration, atoms won't move
+For more information see https://docs.lammps.org/err0028 (src/verlet.cpp:60)
+Neighbor list info ...
+  update: every = 1 steps, delay = 0 steps, check = yes
+  max neighbors/atom: 2000, page size: 100000
+  master list distance cutoff = 7.673367
+  ghost atom cutoff = 7.673367
+  binsize = 3.8366835, bins = 8 8 8
+  1 neighbor lists, perpetual/occasional/extra = 1 0 0
+  (1) pair eam/alloy, perpetual
+      attributes: half, newton on
+      pair build: half/bin/atomonly/newton
+      stencil: half/bin/3d
+      bin: standard
+Per MPI rank memory allocation (min/avg/max) = 3.94 | 3.94 | 3.94 Mbytes
+   Step        Atoms        PotEng          v_E            v_V           Press     
+         0        2000  -8504.9669     -4.2524834      12.576879     -105241.65    
+Loop time of 0 on 1 procs for 0 steps with 2000 atoms
+
+0.0% CPU use with 1 MPI tasks x 1 OpenMP threads
+
+MPI task timing breakdown:
+Section |  min time  |  avg time  |  max time  |%varavg| %total
+---------------------------------------------------------------
+Pair    | 0          | 0          | 0          |   0.0 |  0.00
+Neigh   | 0          | 0          | 0          |   0.0 |  0.00
+Comm    | 0          | 0          | 0          |   0.0 |  0.00
+Output  | 0          | 0          | 0          |   0.0 |  0.00
+Modify  | 0          | 0          | 0          |   0.0 |  0.00
+Other   |            | 0          |            |       |  0.00
+
+Nlocal:           2000 ave        2000 max        2000 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Nghost:           5471 ave        5471 max        5471 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Neighs:         168000 ave      168000 max      168000 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+
+Total # of neighbors = 168000
+Ave neighs/atom = 84
+Neighbor list builds = 0
+Dangerous builds = 0
+
+# Save calculated results
+
+print "${a},${V},${E},${P}" append outputs/fe_eos.csv screen no
+
+print "Completed lattice constant = ${a}"
+Completed lattice constant = 2.93
+
+next            i
+jump            SELF eos_loop
+
+clear
+OMP_NUM_THREADS environment is not set. Defaulting to 1 thread.
+  using 1 OpenMP thread(s) per MPI task
+Loaded 0 plugins from F:\Users\AYUSH\AppData\Local\LAMMPS 30Sep2026 with GUI\plugins
+
+units           metal
+dimension       3
+boundary        p p p
+atom_style      atomic
+
+# Lattice constant sweep
+
+variable        a equal 2.70+(v_i-1)*0.01
+variable        n equal 10
+
+# Construct BCC iron
+
+lattice         bcc ${a}
+lattice         bcc 2.94
+Lattice spacing in x,y,z = 2.94 2.94 2.94
+
+region          whole block 0 ${n} 0 ${n} 0 ${n} units lattice
+region          whole block 0 10 0 ${n} 0 ${n} units lattice
+region          whole block 0 10 0 10 0 ${n} units lattice
+region          whole block 0 10 0 10 0 10 units lattice
+
+create_box      1 whole
+Created orthogonal box = (0 0 0) to (29.4 29.4 29.4)
+  1 by 1 by 1 MPI processor grid
+create_atoms    1 box
+Created 2000 atoms
+  using lattice units in orthogonal box = (0 0 0) to (29.4 29.4 29.4)
+  create_atoms CPU = 0.000 seconds
+
+mass            1 55.845
+
+# EAM potential
+
+pair_style      eam/alloy
+pair_coeff      * * potentials/Fe_Mishin2006.eam.alloy Fe
+
+# Neighbor list
+
+neighbor        2.0 bin
+neigh_modify    every 1 delay 0 check yes
+
+# Calculate physical properties
+
+variable        N equal count(all)
+variable        E equal pe/v_N
+variable        V equal vol/v_N
+variable        P equal press
+
+thermo          1
+
+thermo_style    custom step atoms pe v_E v_V press
+
+# Static energy evaluation
+
+run             0
+WARNING: No fixes with time integration, atoms won't move
+For more information see https://docs.lammps.org/err0028 (src/verlet.cpp:60)
+Neighbor list info ...
+  update: every = 1 steps, delay = 0 steps, check = yes
+  max neighbors/atom: 2000, page size: 100000
+  master list distance cutoff = 7.673367
+  ghost atom cutoff = 7.673367
+  binsize = 3.8366835, bins = 8 8 8
+  1 neighbor lists, perpetual/occasional/extra = 1 0 0
+  (1) pair eam/alloy, perpetual
+      attributes: half, newton on
+      pair build: half/bin/atomonly/newton
+      stencil: half/bin/3d
+      bin: standard
+Per MPI rank memory allocation (min/avg/max) = 3.94 | 3.94 | 3.94 Mbytes
+   Step        Atoms        PotEng          v_E            v_V           Press     
+         0        2000  -8486.824      -4.243412       12.706092     -119605.16    
+Loop time of 1e-06 on 1 procs for 0 steps with 2000 atoms
+
+0.0% CPU use with 1 MPI tasks x 1 OpenMP threads
+
+MPI task timing breakdown:
+Section |  min time  |  avg time  |  max time  |%varavg| %total
+---------------------------------------------------------------
+Pair    | 0          | 0          | 0          |   0.0 |  0.00
+Neigh   | 0          | 0          | 0          |   0.0 |  0.00
+Comm    | 0          | 0          | 0          |   0.0 |  0.00
+Output  | 0          | 0          | 0          |   0.0 |  0.00
+Modify  | 0          | 0          | 0          |   0.0 |  0.00
+Other   |            | 1e-06      |            |       |100.00
+
+Nlocal:           2000 ave        2000 max        2000 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Nghost:           5471 ave        5471 max        5471 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Neighs:         168000 ave      168000 max      168000 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+
+Total # of neighbors = 168000
+Ave neighs/atom = 84
+Neighbor list builds = 0
+Dangerous builds = 0
+
+# Save calculated results
+
+print "${a},${V},${E},${P}" append outputs/fe_eos.csv screen no
+
+print "Completed lattice constant = ${a}"
+Completed lattice constant = 2.94
+
+next            i
+jump            SELF eos_loop
+
+clear
+OMP_NUM_THREADS environment is not set. Defaulting to 1 thread.
+  using 1 OpenMP thread(s) per MPI task
+Loaded 0 plugins from F:\Users\AYUSH\AppData\Local\LAMMPS 30Sep2026 with GUI\plugins
+
+units           metal
+dimension       3
+boundary        p p p
+atom_style      atomic
+
+# Lattice constant sweep
+
+variable        a equal 2.70+(v_i-1)*0.01
+variable        n equal 10
+
+# Construct BCC iron
+
+lattice         bcc ${a}
+lattice         bcc 2.95
+Lattice spacing in x,y,z = 2.95 2.95 2.95
+
+region          whole block 0 ${n} 0 ${n} 0 ${n} units lattice
+region          whole block 0 10 0 ${n} 0 ${n} units lattice
+region          whole block 0 10 0 10 0 ${n} units lattice
+region          whole block 0 10 0 10 0 10 units lattice
+
+create_box      1 whole
+Created orthogonal box = (0 0 0) to (29.5 29.5 29.5)
+  1 by 1 by 1 MPI processor grid
+create_atoms    1 box
+Created 2000 atoms
+  using lattice units in orthogonal box = (0 0 0) to (29.5 29.5 29.5)
+  create_atoms CPU = 0.000 seconds
+
+mass            1 55.845
+
+# EAM potential
+
+pair_style      eam/alloy
+pair_coeff      * * potentials/Fe_Mishin2006.eam.alloy Fe
+
+# Neighbor list
+
+neighbor        2.0 bin
+neigh_modify    every 1 delay 0 check yes
+
+# Calculate physical properties
+
+variable        N equal count(all)
+variable        E equal pe/v_N
+variable        V equal vol/v_N
+variable        P equal press
+
+thermo          1
+
+thermo_style    custom step atoms pe v_E v_V press
+
+# Static energy evaluation
+
+run             0
+WARNING: No fixes with time integration, atoms won't move
+For more information see https://docs.lammps.org/err0028 (src/verlet.cpp:60)
+Neighbor list info ...
+  update: every = 1 steps, delay = 0 steps, check = yes
+  max neighbors/atom: 2000, page size: 100000
+  master list distance cutoff = 7.673367
+  ghost atom cutoff = 7.673367
+  binsize = 3.8366835, bins = 8 8 8
+  1 neighbor lists, perpetual/occasional/extra = 1 0 0
+  (1) pair eam/alloy, perpetual
+      attributes: half, newton on
+      pair build: half/bin/atomonly/newton
+      stencil: half/bin/3d
+      bin: standard
+Per MPI rank memory allocation (min/avg/max) = 3.94 | 3.94 | 3.94 Mbytes
+   Step        Atoms        PotEng          v_E            v_V           Press     
+         0        2000  -8466.2727     -4.2331364      12.836187     -133377.54    
+Loop time of 1.9e-05 on 1 procs for 0 steps with 2000 atoms
+
+0.0% CPU use with 1 MPI tasks x 1 OpenMP threads
+
+MPI task timing breakdown:
+Section |  min time  |  avg time  |  max time  |%varavg| %total
+---------------------------------------------------------------
+Pair    | 0          | 0          | 0          |   0.0 |  0.00
+Neigh   | 0          | 0          | 0          |   0.0 |  0.00
+Comm    | 0          | 0          | 0          |   0.0 |  0.00
+Output  | 0          | 0          | 0          |   0.0 |  0.00
+Modify  | 0          | 0          | 0          |   0.0 |  0.00
+Other   |            | 1.9e-05    |            |       |100.00
+
+Nlocal:           2000 ave        2000 max        2000 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Nghost:           5471 ave        5471 max        5471 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Neighs:         168000 ave      168000 max      168000 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+
+Total # of neighbors = 168000
+Ave neighs/atom = 84
+Neighbor list builds = 0
+Dangerous builds = 0
+
+# Save calculated results
+
+print "${a},${V},${E},${P}" append outputs/fe_eos.csv screen no
+
+print "Completed lattice constant = ${a}"
+Completed lattice constant = 2.95
+
+next            i
+jump            SELF eos_loop
+
+clear
+OMP_NUM_THREADS environment is not set. Defaulting to 1 thread.
+  using 1 OpenMP thread(s) per MPI task
+Loaded 0 plugins from F:\Users\AYUSH\AppData\Local\LAMMPS 30Sep2026 with GUI\plugins
+
+units           metal
+dimension       3
+boundary        p p p
+atom_style      atomic
+
+# Lattice constant sweep
+
+variable        a equal 2.70+(v_i-1)*0.01
+variable        n equal 10
+
+# Construct BCC iron
+
+lattice         bcc ${a}
+lattice         bcc 2.96
+Lattice spacing in x,y,z = 2.96 2.96 2.96
+
+region          whole block 0 ${n} 0 ${n} 0 ${n} units lattice
+region          whole block 0 10 0 ${n} 0 ${n} units lattice
+region          whole block 0 10 0 10 0 ${n} units lattice
+region          whole block 0 10 0 10 0 10 units lattice
+
+create_box      1 whole
+Created orthogonal box = (0 0 0) to (29.6 29.6 29.6)
+  1 by 1 by 1 MPI processor grid
+create_atoms    1 box
+Created 2000 atoms
+  using lattice units in orthogonal box = (0 0 0) to (29.6 29.6 29.6)
+  create_atoms CPU = 0.000 seconds
+
+mass            1 55.845
+
+# EAM potential
+
+pair_style      eam/alloy
+pair_coeff      * * potentials/Fe_Mishin2006.eam.alloy Fe
+
+# Neighbor list
+
+neighbor        2.0 bin
+neigh_modify    every 1 delay 0 check yes
+
+# Calculate physical properties
+
+variable        N equal count(all)
+variable        E equal pe/v_N
+variable        V equal vol/v_N
+variable        P equal press
+
+thermo          1
+
+thermo_style    custom step atoms pe v_E v_V press
+
+# Static energy evaluation
+
+run             0
+WARNING: No fixes with time integration, atoms won't move
+For more information see https://docs.lammps.org/err0028 (src/verlet.cpp:60)
+Neighbor list info ...
+  update: every = 1 steps, delay = 0 steps, check = yes
+  max neighbors/atom: 2000, page size: 100000
+  master list distance cutoff = 7.673367
+  ghost atom cutoff = 7.673367
+  binsize = 3.8366835, bins = 8 8 8
+  1 neighbor lists, perpetual/occasional/extra = 1 0 0
+  (1) pair eam/alloy, perpetual
+      attributes: half, newton on
+      pair build: half/bin/atomonly/newton
+      stencil: half/bin/3d
+      bin: standard
+Per MPI rank memory allocation (min/avg/max) = 3.94 | 3.94 | 3.94 Mbytes
+   Step        Atoms        PotEng          v_E            v_V           Press     
+         0        2000  -8443.379      -4.2216895      12.967168     -146545.72    
+Loop time of 0 on 1 procs for 0 steps with 2000 atoms
+
+0.0% CPU use with 1 MPI tasks x 1 OpenMP threads
+
+MPI task timing breakdown:
+Section |  min time  |  avg time  |  max time  |%varavg| %total
+---------------------------------------------------------------
+Pair    | 0          | 0          | 0          |   0.0 |  0.00
+Neigh   | 0          | 0          | 0          |   0.0 |  0.00
+Comm    | 0          | 0          | 0          |   0.0 |  0.00
+Output  | 0          | 0          | 0          |   0.0 |  0.00
+Modify  | 0          | 0          | 0          |   0.0 |  0.00
+Other   |            | 0          |            |       |  0.00
+
+Nlocal:           2000 ave        2000 max        2000 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Nghost:           5471 ave        5471 max        5471 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Neighs:         136000 ave      136000 max      136000 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+
+Total # of neighbors = 136000
+Ave neighs/atom = 68
+Neighbor list builds = 0
+Dangerous builds = 0
+
+# Save calculated results
+
+print "${a},${V},${E},${P}" append outputs/fe_eos.csv screen no
+
+print "Completed lattice constant = ${a}"
+Completed lattice constant = 2.96
+
+next            i
+jump            SELF eos_loop
+
+clear
+OMP_NUM_THREADS environment is not set. Defaulting to 1 thread.
+  using 1 OpenMP thread(s) per MPI task
+Loaded 0 plugins from F:\Users\AYUSH\AppData\Local\LAMMPS 30Sep2026 with GUI\plugins
+
+units           metal
+dimension       3
+boundary        p p p
+atom_style      atomic
+
+# Lattice constant sweep
+
+variable        a equal 2.70+(v_i-1)*0.01
+variable        n equal 10
+
+# Construct BCC iron
+
+lattice         bcc ${a}
+lattice         bcc 2.97
+Lattice spacing in x,y,z = 2.97 2.97 2.97
+
+region          whole block 0 ${n} 0 ${n} 0 ${n} units lattice
+region          whole block 0 10 0 ${n} 0 ${n} units lattice
+region          whole block 0 10 0 10 0 ${n} units lattice
+region          whole block 0 10 0 10 0 10 units lattice
+
+create_box      1 whole
+Created orthogonal box = (0 0 0) to (29.7 29.7 29.7)
+  1 by 1 by 1 MPI processor grid
+create_atoms    1 box
+Created 2000 atoms
+  using lattice units in orthogonal box = (0 0 0) to (29.7 29.7 29.7)
+  create_atoms CPU = 0.001 seconds
+
+mass            1 55.845
+
+# EAM potential
+
+pair_style      eam/alloy
+pair_coeff      * * potentials/Fe_Mishin2006.eam.alloy Fe
+
+# Neighbor list
+
+neighbor        2.0 bin
+neigh_modify    every 1 delay 0 check yes
+
+# Calculate physical properties
+
+variable        N equal count(all)
+variable        E equal pe/v_N
+variable        V equal vol/v_N
+variable        P equal press
+
+thermo          1
+
+thermo_style    custom step atoms pe v_E v_V press
+
+# Static energy evaluation
+
+run             0
+WARNING: No fixes with time integration, atoms won't move
+For more information see https://docs.lammps.org/err0028 (src/verlet.cpp:60)
+Neighbor list info ...
+  update: every = 1 steps, delay = 0 steps, check = yes
+  max neighbors/atom: 2000, page size: 100000
+  master list distance cutoff = 7.673367
+  ghost atom cutoff = 7.673367
+  binsize = 3.8366835, bins = 8 8 8
+  1 neighbor lists, perpetual/occasional/extra = 1 0 0
+  (1) pair eam/alloy, perpetual
+      attributes: half, newton on
+      pair build: half/bin/atomonly/newton
+      stencil: half/bin/3d
+      bin: standard
+Per MPI rank memory allocation (min/avg/max) = 3.94 | 3.94 | 3.94 Mbytes
+   Step        Atoms        PotEng          v_E            v_V           Press     
+         0        2000  -8418.2134     -4.2091067      13.099037     -159092.17    
+Loop time of 1e-06 on 1 procs for 0 steps with 2000 atoms
+
+0.0% CPU use with 1 MPI tasks x 1 OpenMP threads
+
+MPI task timing breakdown:
+Section |  min time  |  avg time  |  max time  |%varavg| %total
+---------------------------------------------------------------
+Pair    | 0          | 0          | 0          |   0.0 |  0.00
+Neigh   | 0          | 0          | 0          |   0.0 |  0.00
+Comm    | 0          | 0          | 0          |   0.0 |  0.00
+Output  | 0          | 0          | 0          |   0.0 |  0.00
+Modify  | 0          | 0          | 0          |   0.0 |  0.00
+Other   |            | 1e-06      |            |       |100.00
+
+Nlocal:           2000 ave        2000 max        2000 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Nghost:           5471 ave        5471 max        5471 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Neighs:         136000 ave      136000 max      136000 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+
+Total # of neighbors = 136000
+Ave neighs/atom = 68
+Neighbor list builds = 0
+Dangerous builds = 0
+
+# Save calculated results
+
+print "${a},${V},${E},${P}" append outputs/fe_eos.csv screen no
+
+print "Completed lattice constant = ${a}"
+Completed lattice constant = 2.97
+
+next            i
+jump            SELF eos_loop
+
+clear
+OMP_NUM_THREADS environment is not set. Defaulting to 1 thread.
+  using 1 OpenMP thread(s) per MPI task
+Loaded 0 plugins from F:\Users\AYUSH\AppData\Local\LAMMPS 30Sep2026 with GUI\plugins
+
+units           metal
+dimension       3
+boundary        p p p
+atom_style      atomic
+
+# Lattice constant sweep
+
+variable        a equal 2.70+(v_i-1)*0.01
+variable        n equal 10
+
+# Construct BCC iron
+
+lattice         bcc ${a}
+lattice         bcc 2.98
+Lattice spacing in x,y,z = 2.98 2.98 2.98
+
+region          whole block 0 ${n} 0 ${n} 0 ${n} units lattice
+region          whole block 0 10 0 ${n} 0 ${n} units lattice
+region          whole block 0 10 0 10 0 ${n} units lattice
+region          whole block 0 10 0 10 0 10 units lattice
+
+create_box      1 whole
+Created orthogonal box = (0 0 0) to (29.8 29.8 29.8)
+  1 by 1 by 1 MPI processor grid
+create_atoms    1 box
+Created 2000 atoms
+  using lattice units in orthogonal box = (0 0 0) to (29.8 29.8 29.8)
+  create_atoms CPU = 0.001 seconds
+
+mass            1 55.845
+
+# EAM potential
+
+pair_style      eam/alloy
+pair_coeff      * * potentials/Fe_Mishin2006.eam.alloy Fe
+
+# Neighbor list
+
+neighbor        2.0 bin
+neigh_modify    every 1 delay 0 check yes
+
+# Calculate physical properties
+
+variable        N equal count(all)
+variable        E equal pe/v_N
+variable        V equal vol/v_N
+variable        P equal press
+
+thermo          1
+
+thermo_style    custom step atoms pe v_E v_V press
+
+# Static energy evaluation
+
+run             0
+WARNING: No fixes with time integration, atoms won't move
+For more information see https://docs.lammps.org/err0028 (src/verlet.cpp:60)
+Neighbor list info ...
+  update: every = 1 steps, delay = 0 steps, check = yes
+  max neighbors/atom: 2000, page size: 100000
+  master list distance cutoff = 7.673367
+  ghost atom cutoff = 7.673367
+  binsize = 3.8366835, bins = 8 8 8
+  1 neighbor lists, perpetual/occasional/extra = 1 0 0
+  (1) pair eam/alloy, perpetual
+      attributes: half, newton on
+      pair build: half/bin/atomonly/newton
+      stencil: half/bin/3d
+      bin: standard
+Per MPI rank memory allocation (min/avg/max) = 3.94 | 3.94 | 3.94 Mbytes
+   Step        Atoms        PotEng          v_E            v_V           Press     
+         0        2000  -8390.8514     -4.1954257      13.231796     -170996.9     
+Loop time of 1e-06 on 1 procs for 0 steps with 2000 atoms
+
+0.0% CPU use with 1 MPI tasks x 1 OpenMP threads
+
+MPI task timing breakdown:
+Section |  min time  |  avg time  |  max time  |%varavg| %total
+---------------------------------------------------------------
+Pair    | 0          | 0          | 0          |   0.0 |  0.00
+Neigh   | 0          | 0          | 0          |   0.0 |  0.00
+Comm    | 0          | 0          | 0          |   0.0 |  0.00
+Output  | 0          | 0          | 0          |   0.0 |  0.00
+Modify  | 0          | 0          | 0          |   0.0 |  0.00
+Other   |            | 1e-06      |            |       |100.00
+
+Nlocal:           2000 ave        2000 max        2000 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Nghost:           5471 ave        5471 max        5471 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Neighs:         136000 ave      136000 max      136000 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+
+Total # of neighbors = 136000
+Ave neighs/atom = 68
+Neighbor list builds = 0
+Dangerous builds = 0
+
+# Save calculated results
+
+print "${a},${V},${E},${P}" append outputs/fe_eos.csv screen no
+
+print "Completed lattice constant = ${a}"
+Completed lattice constant = 2.98
+
+next            i
+jump            SELF eos_loop
+
+clear
+OMP_NUM_THREADS environment is not set. Defaulting to 1 thread.
+  using 1 OpenMP thread(s) per MPI task
+Loaded 0 plugins from F:\Users\AYUSH\AppData\Local\LAMMPS 30Sep2026 with GUI\plugins
+
+units           metal
+dimension       3
+boundary        p p p
+atom_style      atomic
+
+# Lattice constant sweep
+
+variable        a equal 2.70+(v_i-1)*0.01
+variable        n equal 10
+
+# Construct BCC iron
+
+lattice         bcc ${a}
+lattice         bcc 2.99
+Lattice spacing in x,y,z = 2.99 2.99 2.99
+
+region          whole block 0 ${n} 0 ${n} 0 ${n} units lattice
+region          whole block 0 10 0 ${n} 0 ${n} units lattice
+region          whole block 0 10 0 10 0 ${n} units lattice
+region          whole block 0 10 0 10 0 10 units lattice
+
+create_box      1 whole
+Created orthogonal box = (0 0 0) to (29.9 29.9 29.9)
+  1 by 1 by 1 MPI processor grid
+create_atoms    1 box
+Created 2000 atoms
+  using lattice units in orthogonal box = (0 0 0) to (29.9 29.9 29.9)
+  create_atoms CPU = 0.000 seconds
+
+mass            1 55.845
+
+# EAM potential
+
+pair_style      eam/alloy
+pair_coeff      * * potentials/Fe_Mishin2006.eam.alloy Fe
+
+# Neighbor list
+
+neighbor        2.0 bin
+neigh_modify    every 1 delay 0 check yes
+
+# Calculate physical properties
+
+variable        N equal count(all)
+variable        E equal pe/v_N
+variable        V equal vol/v_N
+variable        P equal press
+
+thermo          1
+
+thermo_style    custom step atoms pe v_E v_V press
+
+# Static energy evaluation
+
+run             0
+WARNING: No fixes with time integration, atoms won't move
+For more information see https://docs.lammps.org/err0028 (src/verlet.cpp:60)
+Neighbor list info ...
+  update: every = 1 steps, delay = 0 steps, check = yes
+  max neighbors/atom: 2000, page size: 100000
+  master list distance cutoff = 7.673367
+  ghost atom cutoff = 7.673367
+  binsize = 3.8366835, bins = 8 8 8
+  1 neighbor lists, perpetual/occasional/extra = 1 0 0
+  (1) pair eam/alloy, perpetual
+      attributes: half, newton on
+      pair build: half/bin/atomonly/newton
+      stencil: half/bin/3d
+      bin: standard
+Per MPI rank memory allocation (min/avg/max) = 3.94 | 3.94 | 3.94 Mbytes
+   Step        Atoms        PotEng          v_E            v_V           Press     
+         0        2000  -8361.3741     -4.1806871      13.36545      -182238.49    
+Loop time of 1e-06 on 1 procs for 0 steps with 2000 atoms
+
+0.0% CPU use with 1 MPI tasks x 1 OpenMP threads
+
+MPI task timing breakdown:
+Section |  min time  |  avg time  |  max time  |%varavg| %total
+---------------------------------------------------------------
+Pair    | 0          | 0          | 0          |   0.0 |  0.00
+Neigh   | 0          | 0          | 0          |   0.0 |  0.00
+Comm    | 0          | 0          | 0          |   0.0 |  0.00
+Output  | 0          | 0          | 0          |   0.0 |  0.00
+Modify  | 0          | 0          | 0          |   0.0 |  0.00
+Other   |            | 1e-06      |            |       |100.00
+
+Nlocal:           2000 ave        2000 max        2000 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Nghost:           5471 ave        5471 max        5471 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Neighs:         136000 ave      136000 max      136000 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+
+Total # of neighbors = 136000
+Ave neighs/atom = 68
+Neighbor list builds = 0
+Dangerous builds = 0
+
+# Save calculated results
+
+print "${a},${V},${E},${P}" append outputs/fe_eos.csv screen no
+
+print "Completed lattice constant = ${a}"
+Completed lattice constant = 2.99
+
+next            i
+jump            SELF eos_loop
+
+clear
+OMP_NUM_THREADS environment is not set. Defaulting to 1 thread.
+  using 1 OpenMP thread(s) per MPI task
+Loaded 0 plugins from F:\Users\AYUSH\AppData\Local\LAMMPS 30Sep2026 with GUI\plugins
+
+units           metal
+dimension       3
+boundary        p p p
+atom_style      atomic
+
+# Lattice constant sweep
+
+variable        a equal 2.70+(v_i-1)*0.01
+variable        n equal 10
+
+# Construct BCC iron
+
+lattice         bcc ${a}
+lattice         bcc 3
+Lattice spacing in x,y,z = 3 3 3
+
+region          whole block 0 ${n} 0 ${n} 0 ${n} units lattice
+region          whole block 0 10 0 ${n} 0 ${n} units lattice
+region          whole block 0 10 0 10 0 ${n} units lattice
+region          whole block 0 10 0 10 0 10 units lattice
+
+create_box      1 whole
+Created orthogonal box = (0 0 0) to (30 30 30)
+  1 by 1 by 1 MPI processor grid
+create_atoms    1 box
+Created 2000 atoms
+  using lattice units in orthogonal box = (0 0 0) to (30 30 30)
+  create_atoms CPU = 0.001 seconds
+
+mass            1 55.845
+
+# EAM potential
+
+pair_style      eam/alloy
+pair_coeff      * * potentials/Fe_Mishin2006.eam.alloy Fe
+
+# Neighbor list
+
+neighbor        2.0 bin
+neigh_modify    every 1 delay 0 check yes
+
+# Calculate physical properties
+
+variable        N equal count(all)
+variable        E equal pe/v_N
+variable        V equal vol/v_N
+variable        P equal press
+
+thermo          1
+
+thermo_style    custom step atoms pe v_E v_V press
+
+# Static energy evaluation
+
+run             0
+WARNING: No fixes with time integration, atoms won't move
+For more information see https://docs.lammps.org/err0028 (src/verlet.cpp:60)
+Neighbor list info ...
+  update: every = 1 steps, delay = 0 steps, check = yes
+  max neighbors/atom: 2000, page size: 100000
+  master list distance cutoff = 7.673367
+  ghost atom cutoff = 7.673367
+  binsize = 3.8366835, bins = 8 8 8
+  1 neighbor lists, perpetual/occasional/extra = 1 0 0
+  (1) pair eam/alloy, perpetual
+      attributes: half, newton on
+      pair build: half/bin/atomonly/newton
+      stencil: half/bin/3d
+      bin: standard
+Per MPI rank memory allocation (min/avg/max) = 3.94 | 3.94 | 3.94 Mbytes
+   Step        Atoms        PotEng          v_E            v_V           Press     
+         0        2000  -8329.8681     -4.1649341      13.5          -192795.63    
+Loop time of 0 on 1 procs for 0 steps with 2000 atoms
+
+0.0% CPU use with 1 MPI tasks x 1 OpenMP threads
+
+MPI task timing breakdown:
+Section |  min time  |  avg time  |  max time  |%varavg| %total
+---------------------------------------------------------------
+Pair    | 0          | 0          | 0          |   0.0 |  0.00
+Neigh   | 0          | 0          | 0          |   0.0 |  0.00
+Comm    | 0          | 0          | 0          |   0.0 |  0.00
+Output  | 0          | 0          | 0          |   0.0 |  0.00
+Modify  | 0          | 0          | 0          |   0.0 |  0.00
+Other   |            | 0          |            |       |  0.00
+
+Nlocal:           2000 ave        2000 max        2000 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Nghost:           5471 ave        5471 max        5471 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Neighs:         136000 ave      136000 max      136000 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+
+Total # of neighbors = 136000
+Ave neighs/atom = 68
+Neighbor list builds = 0
+Dangerous builds = 0
+
+# Save calculated results
+
+print "${a},${V},${E},${P}" append outputs/fe_eos.csv screen no
+
+print "Completed lattice constant = ${a}"
+Completed lattice constant = 3
+
+next            i
+jump            SELF eos_loop
+
+clear
+OMP_NUM_THREADS environment is not set. Defaulting to 1 thread.
+  using 1 OpenMP thread(s) per MPI task
+Loaded 0 plugins from F:\Users\AYUSH\AppData\Local\LAMMPS 30Sep2026 with GUI\plugins
+
+units           metal
+dimension       3
+boundary        p p p
+atom_style      atomic
+
+# Lattice constant sweep
+
+variable        a equal 2.70+(v_i-1)*0.01
+variable        n equal 10
+
+# Construct BCC iron
+
+lattice         bcc ${a}
+lattice         bcc 3.01
+Lattice spacing in x,y,z = 3.01 3.01 3.01
+
+region          whole block 0 ${n} 0 ${n} 0 ${n} units lattice
+region          whole block 0 10 0 ${n} 0 ${n} units lattice
+region          whole block 0 10 0 10 0 ${n} units lattice
+region          whole block 0 10 0 10 0 10 units lattice
+
+create_box      1 whole
+Created orthogonal box = (0 0 0) to (30.1 30.1 30.1)
+  1 by 1 by 1 MPI processor grid
+create_atoms    1 box
+Created 2000 atoms
+  using lattice units in orthogonal box = (0 0 0) to (30.1 30.1 30.1)
+  create_atoms CPU = 0.000 seconds
+
+mass            1 55.845
+
+# EAM potential
+
+pair_style      eam/alloy
+pair_coeff      * * potentials/Fe_Mishin2006.eam.alloy Fe
+
+# Neighbor list
+
+neighbor        2.0 bin
+neigh_modify    every 1 delay 0 check yes
+
+# Calculate physical properties
+
+variable        N equal count(all)
+variable        E equal pe/v_N
+variable        V equal vol/v_N
+variable        P equal press
+
+thermo          1
+
+thermo_style    custom step atoms pe v_E v_V press
+
+# Static energy evaluation
+
+run             0
+WARNING: No fixes with time integration, atoms won't move
+For more information see https://docs.lammps.org/err0028 (src/verlet.cpp:60)
+Neighbor list info ...
+  update: every = 1 steps, delay = 0 steps, check = yes
+  max neighbors/atom: 2000, page size: 100000
+  master list distance cutoff = 7.673367
+  ghost atom cutoff = 7.673367
+  binsize = 3.8366835, bins = 8 8 8
+  1 neighbor lists, perpetual/occasional/extra = 1 0 0
+  (1) pair eam/alloy, perpetual
+      attributes: half, newton on
+      pair build: half/bin/atomonly/newton
+      stencil: half/bin/3d
+      bin: standard
+Per MPI rank memory allocation (min/avg/max) = 3.94 | 3.94 | 3.94 Mbytes
+   Step        Atoms        PotEng          v_E            v_V           Press     
+         0        2000  -8296.4257     -4.1482129      13.63545      -202647.91    
+Loop time of 1e-06 on 1 procs for 0 steps with 2000 atoms
+
+0.0% CPU use with 1 MPI tasks x 1 OpenMP threads
+
+MPI task timing breakdown:
+Section |  min time  |  avg time  |  max time  |%varavg| %total
+---------------------------------------------------------------
+Pair    | 0          | 0          | 0          |   0.0 |  0.00
+Neigh   | 0          | 0          | 0          |   0.0 |  0.00
+Comm    | 0          | 0          | 0          |   0.0 |  0.00
+Output  | 0          | 0          | 0          |   0.0 |  0.00
+Modify  | 0          | 0          | 0          |   0.0 |  0.00
+Other   |            | 1e-06      |            |       |100.00
+
+Nlocal:           2000 ave        2000 max        2000 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Nghost:           5471 ave        5471 max        5471 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Neighs:         136000 ave      136000 max      136000 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+
+Total # of neighbors = 136000
+Ave neighs/atom = 68
+Neighbor list builds = 0
+Dangerous builds = 0
+
+# Save calculated results
+
+print "${a},${V},${E},${P}" append outputs/fe_eos.csv screen no
+
+print "Completed lattice constant = ${a}"
+Completed lattice constant = 3.01
+
+next            i
+jump            SELF eos_loop
+
+clear
+OMP_NUM_THREADS environment is not set. Defaulting to 1 thread.
+  using 1 OpenMP thread(s) per MPI task
+Loaded 0 plugins from F:\Users\AYUSH\AppData\Local\LAMMPS 30Sep2026 with GUI\plugins
+
+units           metal
+dimension       3
+boundary        p p p
+atom_style      atomic
+
+# Lattice constant sweep
+
+variable        a equal 2.70+(v_i-1)*0.01
+variable        n equal 10
+
+# Construct BCC iron
+
+lattice         bcc ${a}
+lattice         bcc 3.02
+Lattice spacing in x,y,z = 3.02 3.02 3.02
+
+region          whole block 0 ${n} 0 ${n} 0 ${n} units lattice
+region          whole block 0 10 0 ${n} 0 ${n} units lattice
+region          whole block 0 10 0 10 0 ${n} units lattice
+region          whole block 0 10 0 10 0 10 units lattice
+
+create_box      1 whole
+Created orthogonal box = (0 0 0) to (30.2 30.2 30.2)
+  1 by 1 by 1 MPI processor grid
+create_atoms    1 box
+Created 2000 atoms
+  using lattice units in orthogonal box = (0 0 0) to (30.2 30.2 30.2)
+  create_atoms CPU = 0.000 seconds
+
+mass            1 55.845
+
+# EAM potential
+
+pair_style      eam/alloy
+pair_coeff      * * potentials/Fe_Mishin2006.eam.alloy Fe
+
+# Neighbor list
+
+neighbor        2.0 bin
+neigh_modify    every 1 delay 0 check yes
+
+# Calculate physical properties
+
+variable        N equal count(all)
+variable        E equal pe/v_N
+variable        V equal vol/v_N
+variable        P equal press
+
+thermo          1
+
+thermo_style    custom step atoms pe v_E v_V press
+
+# Static energy evaluation
+
+run             0
+WARNING: No fixes with time integration, atoms won't move
+For more information see https://docs.lammps.org/err0028 (src/verlet.cpp:60)
+Neighbor list info ...
+  update: every = 1 steps, delay = 0 steps, check = yes
+  max neighbors/atom: 2000, page size: 100000
+  master list distance cutoff = 7.673367
+  ghost atom cutoff = 7.673367
+  binsize = 3.8366835, bins = 8 8 8
+  1 neighbor lists, perpetual/occasional/extra = 1 0 0
+  (1) pair eam/alloy, perpetual
+      attributes: half, newton on
+      pair build: half/bin/atomonly/newton
+      stencil: half/bin/3d
+      bin: standard
+Per MPI rank memory allocation (min/avg/max) = 3.94 | 3.94 | 3.94 Mbytes
+   Step        Atoms        PotEng          v_E            v_V           Press     
+         0        2000  -8261.1448     -4.1305724      13.771804     -211776.01    
+Loop time of 1e-06 on 1 procs for 0 steps with 2000 atoms
+
+0.0% CPU use with 1 MPI tasks x 1 OpenMP threads
+
+MPI task timing breakdown:
+Section |  min time  |  avg time  |  max time  |%varavg| %total
+---------------------------------------------------------------
+Pair    | 0          | 0          | 0          |   0.0 |  0.00
+Neigh   | 0          | 0          | 0          |   0.0 |  0.00
+Comm    | 0          | 0          | 0          |   0.0 |  0.00
+Output  | 0          | 0          | 0          |   0.0 |  0.00
+Modify  | 0          | 0          | 0          |   0.0 |  0.00
+Other   |            | 1e-06      |            |       |100.00
+
+Nlocal:           2000 ave        2000 max        2000 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Nghost:           5471 ave        5471 max        5471 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Neighs:         136000 ave      136000 max      136000 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+
+Total # of neighbors = 136000
+Ave neighs/atom = 68
+Neighbor list builds = 0
+Dangerous builds = 0
+
+# Save calculated results
+
+print "${a},${V},${E},${P}" append outputs/fe_eos.csv screen no
+
+print "Completed lattice constant = ${a}"
+Completed lattice constant = 3.02
+
+next            i
+jump            SELF eos_loop
+
+clear
+OMP_NUM_THREADS environment is not set. Defaulting to 1 thread.
+  using 1 OpenMP thread(s) per MPI task
+Loaded 0 plugins from F:\Users\AYUSH\AppData\Local\LAMMPS 30Sep2026 with GUI\plugins
+
+units           metal
+dimension       3
+boundary        p p p
+atom_style      atomic
+
+# Lattice constant sweep
+
+variable        a equal 2.70+(v_i-1)*0.01
+variable        n equal 10
+
+# Construct BCC iron
+
+lattice         bcc ${a}
+lattice         bcc 3.03
+Lattice spacing in x,y,z = 3.03 3.03 3.03
+
+region          whole block 0 ${n} 0 ${n} 0 ${n} units lattice
+region          whole block 0 10 0 ${n} 0 ${n} units lattice
+region          whole block 0 10 0 10 0 ${n} units lattice
+region          whole block 0 10 0 10 0 10 units lattice
+
+create_box      1 whole
+Created orthogonal box = (0 0 0) to (30.3 30.3 30.3)
+  1 by 1 by 1 MPI processor grid
+create_atoms    1 box
+Created 2000 atoms
+  using lattice units in orthogonal box = (0 0 0) to (30.3 30.3 30.3)
+  create_atoms CPU = 0.001 seconds
+
+mass            1 55.845
+
+# EAM potential
+
+pair_style      eam/alloy
+pair_coeff      * * potentials/Fe_Mishin2006.eam.alloy Fe
+
+# Neighbor list
+
+neighbor        2.0 bin
+neigh_modify    every 1 delay 0 check yes
+
+# Calculate physical properties
+
+variable        N equal count(all)
+variable        E equal pe/v_N
+variable        V equal vol/v_N
+variable        P equal press
+
+thermo          1
+
+thermo_style    custom step atoms pe v_E v_V press
+
+# Static energy evaluation
+
+run             0
+WARNING: No fixes with time integration, atoms won't move
+For more information see https://docs.lammps.org/err0028 (src/verlet.cpp:60)
+Neighbor list info ...
+  update: every = 1 steps, delay = 0 steps, check = yes
+  max neighbors/atom: 2000, page size: 100000
+  master list distance cutoff = 7.673367
+  ghost atom cutoff = 7.673367
+  binsize = 3.8366835, bins = 8 8 8
+  1 neighbor lists, perpetual/occasional/extra = 1 0 0
+  (1) pair eam/alloy, perpetual
+      attributes: half, newton on
+      pair build: half/bin/atomonly/newton
+      stencil: half/bin/3d
+      bin: standard
+Per MPI rank memory allocation (min/avg/max) = 3.94 | 3.94 | 3.94 Mbytes
+   Step        Atoms        PotEng          v_E            v_V           Press     
+         0        2000  -8224.1289     -4.1120645      13.909063     -220161.95    
+Loop time of 1e-06 on 1 procs for 0 steps with 2000 atoms
+
+0.0% CPU use with 1 MPI tasks x 1 OpenMP threads
+
+MPI task timing breakdown:
+Section |  min time  |  avg time  |  max time  |%varavg| %total
+---------------------------------------------------------------
+Pair    | 0          | 0          | 0          |   0.0 |  0.00
+Neigh   | 0          | 0          | 0          |   0.0 |  0.00
+Comm    | 0          | 0          | 0          |   0.0 |  0.00
+Output  | 0          | 0          | 0          |   0.0 |  0.00
+Modify  | 0          | 0          | 0          |   0.0 |  0.00
+Other   |            | 1e-06      |            |       |100.00
+
+Nlocal:           2000 ave        2000 max        2000 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Nghost:           5471 ave        5471 max        5471 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Neighs:         136000 ave      136000 max      136000 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+
+Total # of neighbors = 136000
+Ave neighs/atom = 68
+Neighbor list builds = 0
+Dangerous builds = 0
+
+# Save calculated results
+
+print "${a},${V},${E},${P}" append outputs/fe_eos.csv screen no
+
+print "Completed lattice constant = ${a}"
+Completed lattice constant = 3.03
+
+next            i
+jump            SELF eos_loop
+
+clear
+OMP_NUM_THREADS environment is not set. Defaulting to 1 thread.
+  using 1 OpenMP thread(s) per MPI task
+Loaded 0 plugins from F:\Users\AYUSH\AppData\Local\LAMMPS 30Sep2026 with GUI\plugins
+
+units           metal
+dimension       3
+boundary        p p p
+atom_style      atomic
+
+# Lattice constant sweep
+
+variable        a equal 2.70+(v_i-1)*0.01
+variable        n equal 10
+
+# Construct BCC iron
+
+lattice         bcc ${a}
+lattice         bcc 3.04
+Lattice spacing in x,y,z = 3.04 3.04 3.04
+
+region          whole block 0 ${n} 0 ${n} 0 ${n} units lattice
+region          whole block 0 10 0 ${n} 0 ${n} units lattice
+region          whole block 0 10 0 10 0 ${n} units lattice
+region          whole block 0 10 0 10 0 10 units lattice
+
+create_box      1 whole
+Created orthogonal box = (0 0 0) to (30.4 30.4 30.4)
+  1 by 1 by 1 MPI processor grid
+create_atoms    1 box
+Created 2000 atoms
+  using lattice units in orthogonal box = (0 0 0) to (30.4 30.4 30.4)
+  create_atoms CPU = 0.000 seconds
+
+mass            1 55.845
+
+# EAM potential
+
+pair_style      eam/alloy
+pair_coeff      * * potentials/Fe_Mishin2006.eam.alloy Fe
+
+# Neighbor list
+
+neighbor        2.0 bin
+neigh_modify    every 1 delay 0 check yes
+
+# Calculate physical properties
+
+variable        N equal count(all)
+variable        E equal pe/v_N
+variable        V equal vol/v_N
+variable        P equal press
+
+thermo          1
+
+thermo_style    custom step atoms pe v_E v_V press
+
+# Static energy evaluation
+
+run             0
+WARNING: No fixes with time integration, atoms won't move
+For more information see https://docs.lammps.org/err0028 (src/verlet.cpp:60)
+Neighbor list info ...
+  update: every = 1 steps, delay = 0 steps, check = yes
+  max neighbors/atom: 2000, page size: 100000
+  master list distance cutoff = 7.673367
+  ghost atom cutoff = 7.673367
+  binsize = 3.8366835, bins = 8 8 8
+  1 neighbor lists, perpetual/occasional/extra = 1 0 0
+  (1) pair eam/alloy, perpetual
+      attributes: half, newton on
+      pair build: half/bin/atomonly/newton
+      stencil: half/bin/3d
+      bin: standard
+Per MPI rank memory allocation (min/avg/max) = 3.94 | 3.94 | 3.94 Mbytes
+   Step        Atoms        PotEng          v_E            v_V           Press     
+         0        2000  -8185.4868     -4.0927434      14.047232     -227787.99    
+Loop time of 1e-06 on 1 procs for 0 steps with 2000 atoms
+
+0.0% CPU use with 1 MPI tasks x 1 OpenMP threads
+
+MPI task timing breakdown:
+Section |  min time  |  avg time  |  max time  |%varavg| %total
+---------------------------------------------------------------
+Pair    | 0          | 0          | 0          |   0.0 |  0.00
+Neigh   | 0          | 0          | 0          |   0.0 |  0.00
+Comm    | 0          | 0          | 0          |   0.0 |  0.00
+Output  | 0          | 0          | 0          |   0.0 |  0.00
+Modify  | 0          | 0          | 0          |   0.0 |  0.00
+Other   |            | 1e-06      |            |       |100.00
+
+Nlocal:           2000 ave        2000 max        2000 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Nghost:           5471 ave        5471 max        5471 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Neighs:         136000 ave      136000 max      136000 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+
+Total # of neighbors = 136000
+Ave neighs/atom = 68
+Neighbor list builds = 0
+Dangerous builds = 0
+
+# Save calculated results
+
+print "${a},${V},${E},${P}" append outputs/fe_eos.csv screen no
+
+print "Completed lattice constant = ${a}"
+Completed lattice constant = 3.04
+
+next            i
+jump            SELF eos_loop
+
+print "Experiment 03 completed"
+Experiment 03 completed
+Total wall time: 0:00:01

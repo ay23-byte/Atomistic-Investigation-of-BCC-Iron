@@ -1,0 +1,211 @@
+LAMMPS (30 Sep 2026 - Update 2)
+OMP_NUM_THREADS environment is not set. Defaulting to 1 thread.
+  using 1 OpenMP thread(s) per MPI task
+Loaded 0 plugins from F:\Users\AYUSH\AppData\Local\LAMMPS 30Sep2026 with GUI\plugins
+
+# ==================================================
+# Experiment 02: Bulk BCC Iron Energy Minimization
+# ==================================================
+
+clear
+OMP_NUM_THREADS environment is not set. Defaulting to 1 thread.
+  using 1 OpenMP thread(s) per MPI task
+Loaded 0 plugins from F:\Users\AYUSH\AppData\Local\LAMMPS 30Sep2026 with GUI\plugins
+
+units           metal
+dimension       3
+boundary        p p p
+atom_style      spin
+atom_modify     map array
+
+# 1. Read initial structure
+
+read_data       outputs/bulk_fe_initial.data
+Reading data file ...
+  orthogonal box = (0 0 0) to (28.665 28.665 28.665)
+  1 by 1 by 1 MPI processor grid
+  reading atoms ...
+  2000 atoms
+  reading velocities ...
+  2000 velocities
+  read_data CPU = 0.043 seconds
+
+# 2. Interatomic potential
+
+pair_style      eam/alloy
+pair_coeff      * * potentials/Fe_Mishin2006.eam.alloy Fe
+
+# 3. Neighbor list
+
+neighbor        2.0 bin
+neigh_modify    every 1 delay 0 check yes
+
+# 4. Physical quantities
+
+variable        N equal count(all)
+variable        Ecoh equal pe/v_N
+variable        a equal lx/10.0
+variable        rho equal density
+
+# 5. Thermodynamic output
+
+thermo          10
+thermo_style    custom step atoms pe v_Ecoh press vol density lx ly lz
+
+# 6. Initialize system
+
+run             0
+WARNING: No fixes with time integration, atoms won't move
+For more information see https://docs.lammps.org/err0028 (src/verlet.cpp:60)
+Neighbor list info ...
+  update: every = 1 steps, delay = 0 steps, check = yes
+  max neighbors/atom: 2000, page size: 100000
+  master list distance cutoff = 7.673367
+  ghost atom cutoff = 7.673367
+  binsize = 3.8366835, bins = 8 8 8
+  1 neighbor lists, perpetual/occasional/extra = 1 0 0
+  (1) pair eam/alloy, perpetual
+      attributes: half, newton on
+      pair build: half/bin/atomonly/newton
+      stencil: half/bin/3d
+      bin: standard
+Per MPI rank memory allocation (min/avg/max) = 5.737 | 5.737 | 5.737 Mbytes
+   Step        Atoms        PotEng         v_Ecoh         Press          Volume        Density           Lx             Ly             Lz      
+         0        2000  -8560.0001     -4.2800001      0.053383522    23553.521      7.8745014      28.665         28.665         28.665       
+Loop time of 1e-06 on 1 procs for 0 steps with 2000 atoms
+
+0.0% CPU use with 1 MPI tasks x 1 OpenMP threads
+
+MPI task timing breakdown:
+Section |  min time  |  avg time  |  max time  |%varavg| %total
+---------------------------------------------------------------
+Pair    | 0          | 0          | 0          |   0.0 |  0.00
+Neigh   | 0          | 0          | 0          |   0.0 |  0.00
+Comm    | 0          | 0          | 0          |   0.0 |  0.00
+Output  | 0          | 0          | 0          |   0.0 |  0.00
+Modify  | 0          | 0          | 0          |   0.0 |  0.00
+Other   |            | 1e-06      |            |       |100.00
+
+Nlocal:           2000 ave        2000 max        2000 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Nghost:           5471 ave        5471 max        5471 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Neighs:         168000 ave      168000 max      168000 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+
+Total # of neighbors = 168000
+Ave neighs/atom = 84
+Neighbor list builds = 0
+Dangerous builds = 0
+
+# 7. Initial properties
+
+print           "Initial lattice constant = ${a} Angstrom"
+Initial lattice constant = 2.8665 Angstrom
+print           "Initial energy per atom = ${Ecoh} eV"
+Initial energy per atom = -4.28000006935211 eV
+
+# 8. Energy minimization with box relaxation
+
+fix             relax all box/relax iso 0.0 vmax 0.001
+
+min_style       cg
+minimize        1.0e-10 1.0e-8 10000 100000
+WARNING: Energy due to 1 extra global DOFs will be included in minimizer energies
+ (src/min.cpp:224)
+Per MPI rank memory allocation (min/avg/max) = 6.862 | 6.862 | 6.862 Mbytes
+   Step        Atoms        PotEng         v_Ecoh         Press          Volume        Density           Lx             Ly             Lz      
+         0        2000  -8560.0001     -4.2800001      0.053383522    23553.521      7.8745014      28.665         28.665         28.665       
+         1        2000  -8560.0001     -4.2800001      0.0023608755   23553.522      7.8745012      28.665         28.665         28.665       
+Loop time of 0.031646 on 1 procs for 1 steps with 2000 atoms
+
+98.7% CPU use with 1 MPI tasks x 1 OpenMP threads
+
+Minimization stats:
+  Stopping criterion = energy tolerance
+  Energy initial, next-to-last, final = 
+     -8560.00013870423  -8560.00013870423  -8560.00013869726
+  Force two-norm initial, final = 0.0023543659 0.00010412136
+  Force max component initial, final = 0.0023543659 0.00010412136
+  Final line search alpha, max atom move = 0.0033183032 3.4550625e-07
+  Iterations, force evaluations = 1 12
+
+MPI task timing breakdown:
+Section |  min time  |  avg time  |  max time  |%varavg| %total
+---------------------------------------------------------------
+Pair    | 0.028691   | 0.028691   | 0.028691   |   0.0 | 90.66
+Neigh   | 0          | 0          | 0          |   0.0 |  0.00
+Comm    | 0.001262   | 0.001262   | 0.001262   |   0.0 |  3.99
+Output  | 0          | 0          | 0          |   0.0 |  0.00
+Modify  | 0          | 0          | 0          |   0.0 |  0.00
+Other   |            | 0.001693   |            |       |  5.35
+
+Nlocal:           2000 ave        2000 max        2000 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Nghost:           5471 ave        5471 max        5471 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Neighs:         168000 ave      168000 max      168000 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+
+Total # of neighbors = 168000
+Ave neighs/atom = 84
+Neighbor list builds = 0
+Dangerous builds = 0
+
+unfix           relax
+
+# 9. Recalculate final properties
+
+run             0
+WARNING: No fixes with time integration, atoms won't move
+For more information see https://docs.lammps.org/err0028 (src/verlet.cpp:60)
+Per MPI rank memory allocation (min/avg/max) = 5.737 | 5.737 | 5.737 Mbytes
+   Step        Atoms        PotEng         v_Ecoh         Press          Volume        Density           Lx             Ly             Lz      
+         1        2000  -8560.0001     -4.2800001      0.0023608755   23553.522      7.8745012      28.665         28.665         28.665       
+Loop time of 1e-06 on 1 procs for 0 steps with 2000 atoms
+
+0.0% CPU use with 1 MPI tasks x 1 OpenMP threads
+
+MPI task timing breakdown:
+Section |  min time  |  avg time  |  max time  |%varavg| %total
+---------------------------------------------------------------
+Pair    | 0          | 0          | 0          |   0.0 |  0.00
+Neigh   | 0          | 0          | 0          |   0.0 |  0.00
+Comm    | 0          | 0          | 0          |   0.0 |  0.00
+Output  | 0          | 0          | 0          |   0.0 |  0.00
+Modify  | 0          | 0          | 0          |   0.0 |  0.00
+Other   |            | 1e-06      |            |       |100.00
+
+Nlocal:           2000 ave        2000 max        2000 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Nghost:           5471 ave        5471 max        5471 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Neighs:         168000 ave      168000 max      168000 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+
+Total # of neighbors = 168000
+Ave neighs/atom = 84
+Neighbor list builds = 0
+Dangerous builds = 0
+
+# 10. Final results
+
+print           "Number of atoms = ${N}"
+Number of atoms = 2000
+print           "Equilibrium lattice constant = ${a} Angstrom"
+Equilibrium lattice constant = 2.86650002734819 Angstrom
+print           "Final energy per atom = ${Ecoh} eV"
+Final energy per atom = -4.28000006934863 eV
+print           "Final density = ${rho} g/cm^3"
+Final density = 7.8745011880664 g/cm^3
+
+# 11. Save results
+
+write_data      outputs/bulk_fe_minimized.data
+System init for write_data ...
+
+write_dump      all custom outputs/bulk_fe_minimized.dump id type x y z modify sort id
+
+print           "Experiment 02 completed"
+Experiment 02 completed
+Total wall time: 0:00:00

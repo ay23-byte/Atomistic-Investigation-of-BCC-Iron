@@ -1,0 +1,74 @@
+
+# ==========================================================
+# Experiment 04: Radial Distribution Function of BCC Iron
+# Static structural characterization at 0 K
+# ==========================================================
+
+clear
+
+units           metal
+dimension       3
+boundary        p p p
+atom_style      atomic
+
+# Equilibrium lattice parameters
+
+variable        a equal 2.86650002734819
+variable        n equal 10
+
+# Construct BCC iron
+
+lattice         bcc ${a}
+
+region          whole block 0 ${n} 0 ${n} 0 ${n} units lattice
+
+create_box      1 whole
+create_atoms    1 box
+
+mass            1 55.845
+
+# Interatomic potential
+
+pair_style      eam/alloy
+pair_coeff      * * potentials/Fe_Mishin2006.eam.alloy Fe
+
+# Neighbor settings
+
+neighbor        2.0 bin
+neigh_modify    every 1 delay 0 check yes
+
+comm_modify     cutoff 10.0
+
+# Static configuration
+
+velocity        all set 0.0 0.0 0.0
+
+# Radial distribution function
+
+compute         rdf all rdf 800 cutoff 8.0
+
+# Calculate and save RDF
+
+fix             rdfout all ave/time 1 1 1 c_rdf[*] file outputs/bulk_fe_rdf.dat mode vector
+
+# Keep atoms stationary
+
+fix             frozen all setforce 0.0 0.0 0.0
+fix             integrate all nve
+
+timestep        0.001
+
+thermo          1
+thermo_style    custom step atoms temp pe press vol density
+
+run             1
+
+# Save atomic structure
+
+write_dump      all custom outputs/bulk_fe_rdf.dump id type x y z modify sort id
+
+# Save final configuration
+
+write_data      outputs/bulk_fe_rdf.data
+
+print           "Experiment 04 completed"

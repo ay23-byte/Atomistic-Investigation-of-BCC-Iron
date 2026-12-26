@@ -1,0 +1,78 @@
+
+# ==================================================
+# Experiment 03C: Independent Bulk Modulus Validation
+# Central finite difference method
+# ==================================================
+
+clear
+
+variable strain index -0.02 -0.01 -0.005 -0.002 -0.001 -0.0005 0.0 0.0005 0.001 0.002 0.005 0.01 0.02
+
+print "strain,a,volume_per_atom,energy_per_atom,pressure" file outputs/fe_bulk_modulus_fd.csv screen no
+
+label strain_loop
+
+clear
+
+units           metal
+dimension       3
+boundary        p p p
+atom_style      atomic
+
+# Reference equilibrium lattice constant
+
+variable        a0 equal 2.86650002734819
+
+# Apply volumetric strain
+
+variable        a equal v_a0*(1.0+v_strain)^(1.0/3.0)
+
+variable        n equal 10
+
+# Construct BCC crystal
+
+lattice         bcc ${a}
+
+region          whole block 0 ${n} 0 ${n} 0 ${n} units lattice
+
+create_box      1 whole
+create_atoms    1 box
+
+mass            1 55.845
+
+# Interatomic potential
+
+pair_style      eam/alloy
+pair_coeff      * * potentials/Fe_Mishin2006.eam.alloy Fe
+
+# Neighbor list
+
+neighbor        2.0 bin
+neigh_modify    every 1 delay 0 check yes
+
+# Physical properties
+
+variable        N equal count(all)
+variable        V equal vol/v_N
+variable        E equal pe/v_N
+variable        P equal press
+
+thermo          1
+
+thermo_style    custom step atoms pe v_E v_V press
+
+# Static calculation
+
+run             0
+
+# Save high-precision numerical results
+
+print "${strain},$(v_a:%.16g),$(v_V:%.16g),$(v_E:%.16g),$(v_P:%.16g)" append outputs/fe_bulk_modulus_fd.csv screen no
+
+print "Completed volumetric strain = ${strain}"
+
+next            strain
+
+jump            SELF strain_loop
+
+print "Experiment 03C completed"

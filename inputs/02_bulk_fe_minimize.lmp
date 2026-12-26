@@ -1,0 +1,75 @@
+
+# ==================================================
+# Experiment 02: Bulk BCC Iron Energy Minimization
+# ==================================================
+
+clear
+
+units           metal
+dimension       3
+boundary        p p p
+atom_style      spin
+atom_modify     map array
+
+# 1. Read initial structure
+
+read_data       outputs/bulk_fe_initial.data
+
+# 2. Interatomic potential
+
+pair_style      eam/alloy
+pair_coeff      * * potentials/Fe_Mishin2006.eam.alloy Fe
+
+# 3. Neighbor list
+
+neighbor        2.0 bin
+neigh_modify    every 1 delay 0 check yes
+
+# 4. Physical quantities
+
+variable        N equal count(all)
+variable        Ecoh equal pe/v_N
+variable        a equal lx/10.0
+variable        rho equal density
+
+# 5. Thermodynamic output
+
+thermo          10
+thermo_style    custom step atoms pe v_Ecoh press vol density lx ly lz
+
+# 6. Initialize system
+
+run             0
+
+# 7. Initial properties
+
+print           "Initial lattice constant = ${a} Angstrom"
+print           "Initial energy per atom = ${Ecoh} eV"
+
+# 8. Energy minimization with box relaxation
+
+fix             relax all box/relax iso 0.0 vmax 0.001
+
+min_style       cg
+minimize        1.0e-10 1.0e-8 10000 100000
+
+unfix           relax
+
+# 9. Recalculate final properties
+
+run             0
+
+# 10. Final results
+
+print           "Number of atoms = ${N}"
+print           "Equilibrium lattice constant = ${a} Angstrom"
+print           "Final energy per atom = ${Ecoh} eV"
+print           "Final density = ${rho} g/cm^3"
+
+# 11. Save results
+
+write_data      outputs/bulk_fe_minimized.data
+
+write_dump      all custom outputs/bulk_fe_minimized.dump id type x y z modify sort id
+
+print           "Experiment 02 completed"

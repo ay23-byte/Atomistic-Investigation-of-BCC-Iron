@@ -1,0 +1,277 @@
+
+# ----------------------------------------------------------
+# 2. Construct perfect BCC crystal
+# ----------------------------------------------------------
+
+lattice         bcc ${a}
+lattice         bcc 2.865695
+Lattice spacing in x,y,z = 2.865695 2.865695 2.865695
+
+region          box block 0 ${n} 0 ${n} 0 ${n} units lattice
+region          box block 0 16 0 ${n} 0 ${n} units lattice
+region          box block 0 16 0 16 0 ${n} units lattice
+region          box block 0 16 0 16 0 16 units lattice
+
+create_box      1 box
+Created orthogonal box = (0 0 0) to (45.85112 45.85112 45.85112)
+  1 by 1 by 1 MPI processor grid
+create_atoms    1 box
+Created 8192 atoms
+  using lattice units in orthogonal box = (0 0 0) to (45.85112 45.85112 45.85112)
+  create_atoms CPU = 0.001 seconds
+
+mass            1 55.845
+
+# ----------------------------------------------------------
+# 3. Interatomic potential
+# ----------------------------------------------------------
+
+pair_style      eam/alloy
+pair_coeff      * * potentials/Fe_Mishin2006.eam.alloy Fe
+
+neighbor        2.0 bin
+neigh_modify    delay 0 every 1 check yes
+
+# ----------------------------------------------------------
+# 4. Thermodynamic output
+# ----------------------------------------------------------
+
+thermo          100
+
+thermo_style    custom step atoms pe press vol fmax
+
+thermo_modify   norm no
+
+# ----------------------------------------------------------
+# 5. Minimize perfect crystal
+# ----------------------------------------------------------
+
+min_style       cg
+
+minimize        1.0e-12 1.0e-10 10000 100000
+Neighbor list info ...
+  update: every = 1 steps, delay = 0 steps, check = yes
+  max neighbors/atom: 2000, page size: 100000
+  master list distance cutoff = 7.673367
+  ghost atom cutoff = 7.673367
+  binsize = 3.8366835, bins = 12 12 12
+  1 neighbor lists, perpetual/occasional/extra = 1 0 0
+  (1) pair eam/alloy, perpetual
+      attributes: half, newton on
+      pair build: half/bin/atomonly/newton
+      stencil: half/bin/3d
+      bin: standard
+Per MPI rank memory allocation (min/avg/max) = 21.08 | 21.08 | 21.08 Mbytes
+   Step        Atoms        PotEng         Press          Volume          Fmax     
+         0        8192  -35061.722      1504.3034      96393.965      3.4333647e-14
+         1        8192  -35061.722      1504.3034      96393.965      3.4444669e-14
+Loop time of 0.02381 on 8 procs for 1 steps with 8192 atoms
+
+131.2% CPU use with 1 MPI tasks x 8 OpenMP threads
+
+Minimization stats:
+  Stopping criterion = energy tolerance
+  Energy initial, next-to-last, final = 
+     -35061.7224441644  -35061.7224441644  -35061.7224441644
+  Force two-norm initial, final = 1.7392549e-12 1.741989e-12
+  Force max component initial, final = 3.4333647e-14 3.4444669e-14
+  Final line search alpha, max atom move = 1 3.4444669e-14
+  Iterations, force evaluations = 1 2
+
+MPI task timing breakdown:
+Section |  min time  |  avg time  |  max time  |%varavg| %total
+---------------------------------------------------------------
+Pair    | 0.023122   | 0.023122   | 0.023122   |   0.0 | 97.11
+Neigh   | 0          | 0          | 0          |   0.0 |  0.00
+Comm    | 0.000151   | 0.000151   | 0.000151   |   0.0 |  0.63
+Output  | 0          | 0          | 0          |   0.0 |  0.00
+Modify  | 0          | 0          | 0          |   0.0 |  0.00
+Other   |            | 0.000537   |            |       |  2.26
+
+Nlocal:           8192 ave        8192 max        8192 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Nghost:          11717 ave       11717 max       11717 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Neighs:         688128 ave      688128 max      688128 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+
+Total # of neighbors = 688128
+Ave neighs/atom = 84
+Neighbor list builds = 0
+Dangerous builds = 0
+
+variable N0 equal $(count(all))
+variable N0 equal 8192
+variable E0 equal $(pe)
+variable E0 equal -35061.722444164362969
+
+write_dump all custom outputs/07_perfect_${n}.dump id type x y z modify sort id
+write_dump all custom outputs/07_perfect_16.dump id type x y z modify sort id
+
+# ----------------------------------------------------------
+# 6. Create a single vacancy
+# ----------------------------------------------------------
+
+variable center equal v_n*v_a/2.0
+
+region vacancy sphere ${center} ${center} ${center} 0.2 units box
+region vacancy sphere 22.92556 ${center} ${center} 0.2 units box
+region vacancy sphere 22.92556 22.92556 ${center} 0.2 units box
+region vacancy sphere 22.92556 22.92556 22.92556 0.2 units box
+
+group remove region vacancy
+1 atoms in group remove
+
+variable Nremove equal count(remove)
+
+if "${Nremove} != 1" then "print ERROR_VACANCY_SELECTION" "quit"
+
+delete_atoms group remove
+Deleted 1 atoms, new total = 8191
+
+variable N1 equal $(count(all))
+variable N1 equal 8191
+
+# ----------------------------------------------------------
+# 7. Calculate unrelaxed defective energy
+# ----------------------------------------------------------
+
+run 0
+WARNING: No fixes with time integration, atoms won't move
+For more information see https://docs.lammps.org/err0028 (src/verlet.cpp:60)
+Per MPI rank memory allocation (min/avg/max) = 18.83 | 18.83 | 18.83 Mbytes
+   Step        Atoms        PotEng         Press          Volume          Fmax     
+         1        8191  -35055.333      1481.3829      96393.965      0.2954031    
+Loop time of 1e-06 on 8 procs for 0 steps with 8191 atoms
+
+0.0% CPU use with 1 MPI tasks x 8 OpenMP threads
+
+MPI task timing breakdown:
+Section |  min time  |  avg time  |  max time  |%varavg| %total
+---------------------------------------------------------------
+Pair    | 0          | 0          | 0          |   0.0 |  0.00
+Neigh   | 0          | 0          | 0          |   0.0 |  0.00
+Comm    | 0          | 0          | 0          |   0.0 |  0.00
+Output  | 0          | 0          | 0          |   0.0 |  0.00
+Modify  | 0          | 0          | 0          |   0.0 |  0.00
+Other   |            | 1e-06      |            |       |100.00
+
+Nlocal:           8191 ave        8191 max        8191 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Nghost:          11717 ave       11717 max       11717 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Neighs:         687960 ave      687960 max      687960 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+
+Total # of neighbors = 687960
+Ave neighs/atom = 83.989745
+Neighbor list builds = 0
+Dangerous builds = 0
+
+variable Eu equal $(pe)
+variable Eu equal -35055.332500486212666
+
+# ----------------------------------------------------------
+# 8. Relax atoms surrounding vacancy
+# ----------------------------------------------------------
+
+min_style       cg
+
+minimize        1.0e-12 1.0e-10 10000 100000
+Per MPI rank memory allocation (min/avg/max) = 21.08 | 21.08 | 21.08 Mbytes
+   Step        Atoms        PotEng         Press          Volume          Fmax     
+         1        8191  -35055.333      1481.3829      96393.965      0.2954031    
+        26        8191  -35055.587      1445.2894      96393.965      1.2384358e-05
+Loop time of 0.489451 on 8 procs for 25 steps with 8191 atoms
+
+95.8% CPU use with 1 MPI tasks x 8 OpenMP threads
+
+Minimization stats:
+  Stopping criterion = energy tolerance
+  Energy initial, next-to-last, final = 
+     -35055.3325004862  -35055.5874096265  -35055.5874096587
+  Force two-norm initial, final = 1.4644331 0.00042192809
+  Force max component initial, final = 0.2954031 1.2384358e-05
+  Final line search alpha, max atom move = 1 1.2384358e-05
+  Iterations, force evaluations = 25 50
+
+MPI task timing breakdown:
+Section |  min time  |  avg time  |  max time  |%varavg| %total
+---------------------------------------------------------------
+Pair    | 0.47838    | 0.47838    | 0.47838    |   0.0 | 97.74
+Neigh   | 0          | 0          | 0          |   0.0 |  0.00
+Comm    | 0.002979   | 0.002979   | 0.002979   |   0.0 |  0.61
+Output  | 0          | 0          | 0          |   0.0 |  0.00
+Modify  | 0          | 0          | 0          |   0.0 |  0.00
+Other   |            | 0.008095   |            |       |  1.65
+
+Nlocal:           8191 ave        8191 max        8191 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Nghost:          11717 ave       11717 max       11717 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Neighs:         687960 ave      687960 max      687960 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+
+Total # of neighbors = 687960
+Ave neighs/atom = 83.989745
+Neighbor list builds = 0
+Dangerous builds = 0
+
+variable Er equal $(pe)
+variable Er equal -35055.587409658714023
+
+# ----------------------------------------------------------
+# 9. Vacancy formation energy
+# ----------------------------------------------------------
+
+variable Evu equal v_Eu-(v_N1/v_N0)*v_E0
+
+variable Evr equal v_Er-(v_N1/v_N0)*v_E0
+
+variable Erelax equal v_Eu-v_Er
+
+variable concentration equal 100.0/v_N0
+
+# ----------------------------------------------------------
+# 10. Save results
+# ----------------------------------------------------------
+
+print "${n},${N0},${N1},${E0},${Eu},${Er},${Evu},${Evr},${Erelax},${concentration}" append outputs/07_vacancy_results.csv screen no
+
+print "----------------------------------------"
+----------------------------------------
+print "Supercell size = ${n}"
+Supercell size = 16
+print "Perfect atoms = ${N0}"
+Perfect atoms = 8192
+print "Defective atoms = ${N1}"
+Defective atoms = 8191
+print "Unrelaxed vacancy energy = ${Evu} eV"
+Unrelaxed vacancy energy = 2.10994826265232 eV
+print "Relaxed vacancy energy = ${Evr} eV"
+Relaxed vacancy energy = 1.85503909015097 eV
+print "Relaxation energy = ${Erelax} eV"
+Relaxation energy = 0.254909172501357 eV
+print "Vacancy concentration = ${concentration} percent"
+Vacancy concentration = 0.01220703125 percent
+print "----------------------------------------"
+----------------------------------------
+
+write_dump all custom outputs/07_vacancy_${n}.dump id type x y z modify sort id
+write_dump all custom outputs/07_vacancy_16.dump id type x y z modify sort id
+
+write_data outputs/07_vacancy_${n}.data
+write_data outputs/07_vacancy_16.data
+System init for write_data ...
+
+# ----------------------------------------------------------
+# 11. Next supercell
+# ----------------------------------------------------------
+
+next n
+
+jump SELF vacancy_loop
+
+print "Experiment 07 completed."
+Experiment 07 completed.
+Total wall time: 0:00:01

@@ -1,0 +1,2862 @@
+LAMMPS (30 Sep 2026 - Update 2)
+OMP_NUM_THREADS environment is not set. Defaulting to 1 thread.
+  using 1 OpenMP thread(s) per MPI task
+Loaded 0 plugins from F:\Users\AYUSH\AppData\Local\LAMMPS 30Sep2026 with GUI\plugins
+
+# ==========================================================
+# Experiment 05: Elastic Constants of BCC Iron
+# Finite-strain stress method at 0 K
+# ==========================================================
+
+clear
+OMP_NUM_THREADS environment is not set. Defaulting to 1 thread.
+  using 1 OpenMP thread(s) per MPI task
+Loaded 0 plugins from F:\Users\AYUSH\AppData\Local\LAMMPS 30Sep2026 with GUI\plugins
+
+# Strain values
+
+variable strain index -0.010 -0.005 -0.002 -0.001 0.0 0.001 0.002 0.005 0.010
+
+print "strain,sxx,syy,szz,sxy" file outputs/elastic_normal.csv screen no
+print "strain,sxx,syy,szz,sxy" file outputs/elastic_shear.csv screen no
+
+label strain_loop
+
+# ==========================================================
+# PART A: Normal deformation
+# ==========================================================
+
+clear
+OMP_NUM_THREADS environment is not set. Defaulting to 1 thread.
+  using 1 OpenMP thread(s) per MPI task
+Loaded 0 plugins from F:\Users\AYUSH\AppData\Local\LAMMPS 30Sep2026 with GUI\plugins
+
+units           metal
+dimension       3
+boundary        p p p
+atom_style      atomic
+
+variable        a equal 2.86650002734819
+
+lattice         bcc ${a}
+lattice         bcc 2.86650002734819
+Lattice spacing in x,y,z = 2.8665 2.8665 2.8665
+
+region          whole block 0 10 0 10 0 10 units lattice
+
+create_box      1 whole
+Created orthogonal box = (0 0 0) to (28.665 28.665 28.665)
+  1 by 1 by 1 MPI processor grid
+create_atoms    1 box
+Created 2000 atoms
+  using lattice units in orthogonal box = (0 0 0) to (28.665 28.665 28.665)
+  create_atoms CPU = 0.001 seconds
+
+mass            1 55.845
+
+pair_style      eam/alloy
+pair_coeff      * * potentials/Fe_Mishin2006.eam.alloy Fe
+
+neighbor        2.0 bin
+neigh_modify    every 1 delay 0 check yes
+
+velocity        all set 0.0 0.0 0.0
+
+# Apply normal strain along x
+
+variable        scale_x equal 1.0+${strain}
+variable        scale_x equal 1.0+-0.010
+
+change_box      all x scale ${scale_x} remap units box
+change_box      all x scale 0.99 remap units box
+Changing box ...
+  orthogonal box = (0.143325 0 0) to (28.521675 28.665 28.665)
+
+# Relax atomic positions at fixed box
+
+min_style       cg
+
+thermo          100
+thermo_style    custom step atoms pe pxx pyy pzz pxy
+
+minimize        1.0e-12 1.0e-10 1000 10000
+Neighbor list info ...
+  update: every = 1 steps, delay = 0 steps, check = yes
+  max neighbors/atom: 2000, page size: 100000
+  master list distance cutoff = 7.673367
+  ghost atom cutoff = 7.673367
+  binsize = 3.8366835, bins = 8 8 8
+  1 neighbor lists, perpetual/occasional/extra = 1 0 0
+  (1) pair eam/alloy, perpetual
+      attributes: half, newton on
+      pair build: half/bin/atomonly/newton
+      stencil: half/bin/3d
+      bin: standard
+Per MPI rank memory allocation (min/avg/max) = 5.065 | 5.065 | 5.065 Mbytes
+   Step        Atoms        PotEng          Pxx            Pyy            Pzz            Pxy      
+         0        2000  -8558.2256      24160.936      15052.372      15052.372     -1.2567104e-10
+         1        2000  -8558.2256      24160.936      15052.372      15052.372     -9.895662e-11 
+Loop time of 0.010083 on 1 procs for 1 steps with 2000 atoms
+
+0.0% CPU use with 1 MPI tasks x 1 OpenMP threads
+
+Minimization stats:
+  Stopping criterion = energy tolerance
+  Energy initial, next-to-last, final = 
+      -8558.2255642073   -8558.2255642073   -8558.2255642073
+  Force two-norm initial, final = 8.9928685e-13 7.2576114e-13
+  Force max component initial, final = 3.6415315e-14 3.0447866e-14
+  Final line search alpha, max atom move = 1 3.0447866e-14
+  Iterations, force evaluations = 1 2
+
+MPI task timing breakdown:
+Section |  min time  |  avg time  |  max time  |%varavg| %total
+---------------------------------------------------------------
+Pair    | 0.009469   | 0.009469   | 0.009469   |   0.0 | 93.91
+Neigh   | 0          | 0          | 0          |   0.0 |  0.00
+Comm    | 0.000104   | 0.000104   | 0.000104   |   0.0 |  1.03
+Output  | 0          | 0          | 0          |   0.0 |  0.00
+Modify  | 0          | 0          | 0          |   0.0 |  0.00
+Other   |            | 0.00051    |            |       |  5.06
+
+Nlocal:           2000 ave        2000 max        2000 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Nghost:           5471 ave        5471 max        5471 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Neighs:         168000 ave      168000 max      168000 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+
+Total # of neighbors = 168000
+Ave neighs/atom = 84
+Neighbor list builds = 0
+Dangerous builds = 0
+
+run             0
+WARNING: No fixes with time integration, atoms won't move
+For more information see https://docs.lammps.org/err0028 (src/verlet.cpp:60)
+Per MPI rank memory allocation (min/avg/max) = 3.94 | 3.94 | 3.94 Mbytes
+   Step        Atoms        PotEng          Pxx            Pyy            Pzz            Pxy      
+         1        2000  -8558.2256      24160.936      15052.372      15052.372     -9.895662e-11 
+Loop time of 2e-06 on 1 procs for 0 steps with 2000 atoms
+
+0.0% CPU use with 1 MPI tasks x 1 OpenMP threads
+
+MPI task timing breakdown:
+Section |  min time  |  avg time  |  max time  |%varavg| %total
+---------------------------------------------------------------
+Pair    | 0          | 0          | 0          |   0.0 |  0.00
+Neigh   | 0          | 0          | 0          |   0.0 |  0.00
+Comm    | 0          | 0          | 0          |   0.0 |  0.00
+Output  | 0          | 0          | 0          |   0.0 |  0.00
+Modify  | 0          | 0          | 0          |   0.0 |  0.00
+Other   |            | 2e-06      |            |       |100.00
+
+Nlocal:           2000 ave        2000 max        2000 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Nghost:           5471 ave        5471 max        5471 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Neighs:         168000 ave      168000 max      168000 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+
+Total # of neighbors = 168000
+Ave neighs/atom = 84
+Neighbor list builds = 0
+Dangerous builds = 0
+
+# Convert pressure (bar) into stress (GPa)
+# Stress = negative pressure tensor
+
+variable        sxx equal -pxx/10000.0
+variable        syy equal -pyy/10000.0
+variable        szz equal -pzz/10000.0
+variable        sxy equal -pxy/10000.0
+
+print "${strain},${sxx},${syy},${szz},${sxy}" append outputs/elastic_normal.csv screen yes
+-0.010,-2.41609360785372,-1.50523718212505,-1.50523718212508,9.89566196990501e-15
+
+# ==========================================================
+# PART B: Shear deformation
+# ==========================================================
+
+clear
+OMP_NUM_THREADS environment is not set. Defaulting to 1 thread.
+  using 1 OpenMP thread(s) per MPI task
+Loaded 0 plugins from F:\Users\AYUSH\AppData\Local\LAMMPS 30Sep2026 with GUI\plugins
+
+units           metal
+dimension       3
+boundary        p p p
+atom_style      atomic
+
+variable        a equal 2.86650002734819
+
+lattice         bcc ${a}
+lattice         bcc 2.86650002734819
+Lattice spacing in x,y,z = 2.8665 2.8665 2.8665
+
+region          whole block 0 10 0 10 0 10 units lattice
+
+create_box      1 whole
+Created orthogonal box = (0 0 0) to (28.665 28.665 28.665)
+  1 by 1 by 1 MPI processor grid
+create_atoms    1 box
+Created 2000 atoms
+  using lattice units in orthogonal box = (0 0 0) to (28.665 28.665 28.665)
+  create_atoms CPU = 0.000 seconds
+
+mass            1 55.845
+
+pair_style      eam/alloy
+pair_coeff      * * potentials/Fe_Mishin2006.eam.alloy Fe
+
+neighbor        2.0 bin
+neigh_modify    every 1 delay 0 check yes
+
+velocity        all set 0.0 0.0 0.0
+
+# Convert simulation box to triclinic
+
+change_box      all triclinic
+Changing box ...
+  triclinic box = (0 0 0) to (28.665 28.665 28.665) with tilt (0 0 0)
+
+# Apply engineering shear strain
+
+variable        tilt equal ${strain}*ly
+variable        tilt equal -0.010*ly
+
+change_box      all xy delta ${tilt} remap units box
+change_box      all xy delta -0.286650002734819 remap units box
+Changing box ...
+  triclinic box = (0 0 0) to (28.665 28.665 28.665) with tilt (-0.28665 0 0)
+
+# Relax atomic positions at fixed box
+
+min_style       cg
+
+thermo          100
+thermo_style    custom step atoms pe pxx pyy pzz pxy
+
+minimize        1.0e-12 1.0e-10 1000 10000
+Neighbor list info ...
+  update: every = 1 steps, delay = 0 steps, check = yes
+  max neighbors/atom: 2000, page size: 100000
+  master list distance cutoff = 7.673367
+  ghost atom cutoff = 7.673367
+  binsize = 3.8366835, bins = 8 8 8
+  1 neighbor lists, perpetual/occasional/extra = 1 0 0
+  (1) pair eam/alloy, perpetual
+      attributes: half, newton on
+      pair build: half/bin/atomonly/newton/tri
+      stencil: half/bin/3d/tri
+      bin: standard
+Per MPI rank memory allocation (min/avg/max) = 5.065 | 5.065 | 5.065 Mbytes
+   Step        Atoms        PotEng          Pxx            Pyy            Pzz            Pxy      
+         0        2000  -8559.1616      28.115562      209.2227       336.49236      11411.084    
+         1        2000  -8559.1616      28.115562      209.2227       336.49236      11411.084    
+Loop time of 0.00759 on 1 procs for 1 steps with 2000 atoms
+
+205.9% CPU use with 1 MPI tasks x 1 OpenMP threads
+
+Minimization stats:
+  Stopping criterion = energy tolerance
+  Energy initial, next-to-last, final = 
+     -8559.16162119805  -8559.16162119805  -8559.16162119805
+  Force two-norm initial, final = 2.1759655e-12 6.925168e-13
+  Force max component initial, final = 1.5479285e-13 4.3871157e-14
+  Final line search alpha, max atom move = 1 4.3871157e-14
+  Iterations, force evaluations = 1 2
+
+MPI task timing breakdown:
+Section |  min time  |  avg time  |  max time  |%varavg| %total
+---------------------------------------------------------------
+Pair    | 0.0073     | 0.0073     | 0.0073     |   0.0 | 96.18
+Neigh   | 0          | 0          | 0          |   0.0 |  0.00
+Comm    | 5.7e-05    | 5.7e-05    | 5.7e-05    |   0.0 |  0.75
+Output  | 0          | 0          | 0          |   0.0 |  0.00
+Modify  | 0          | 0          | 0          |   0.0 |  0.00
+Other   |            | 0.000233   |            |       |  3.07
+
+Nlocal:           2000 ave        2000 max        2000 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Nghost:           5471 ave        5471 max        5471 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Neighs:         168000 ave      168000 max      168000 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+
+Total # of neighbors = 168000
+Ave neighs/atom = 84
+Neighbor list builds = 0
+Dangerous builds = 0
+
+run             0
+WARNING: No fixes with time integration, atoms won't move
+For more information see https://docs.lammps.org/err0028 (src/verlet.cpp:60)
+Per MPI rank memory allocation (min/avg/max) = 3.94 | 3.94 | 3.94 Mbytes
+   Step        Atoms        PotEng          Pxx            Pyy            Pzz            Pxy      
+         1        2000  -8559.1616      28.115562      209.2227       336.49236      11411.084    
+Loop time of 1e-06 on 1 procs for 0 steps with 2000 atoms
+
+0.0% CPU use with 1 MPI tasks x 1 OpenMP threads
+
+MPI task timing breakdown:
+Section |  min time  |  avg time  |  max time  |%varavg| %total
+---------------------------------------------------------------
+Pair    | 0          | 0          | 0          |   0.0 |  0.00
+Neigh   | 0          | 0          | 0          |   0.0 |  0.00
+Comm    | 0          | 0          | 0          |   0.0 |  0.00
+Output  | 0          | 0          | 0          |   0.0 |  0.00
+Modify  | 0          | 0          | 0          |   0.0 |  0.00
+Other   |            | 1e-06      |            |       |100.00
+
+Nlocal:           2000 ave        2000 max        2000 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Nghost:           5471 ave        5471 max        5471 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Neighs:         168000 ave      168000 max      168000 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+
+Total # of neighbors = 168000
+Ave neighs/atom = 84
+Neighbor list builds = 0
+Dangerous builds = 0
+
+# Convert stress into GPa
+
+variable        sxx equal -pxx/10000.0
+variable        syy equal -pyy/10000.0
+variable        szz equal -pzz/10000.0
+variable        sxy equal -pxy/10000.0
+
+print "${strain},${sxx},${syy},${szz},${sxy}" append outputs/elastic_shear.csv screen yes
+-0.010,-0.00281155622391898,-0.0209222696317917,-0.0336492364556468,-1.14110840320983
+
+# Next strain value
+
+next            strain
+
+jump            SELF strain_loop
+
+# ==========================================================
+# PART A: Normal deformation
+# ==========================================================
+
+clear
+OMP_NUM_THREADS environment is not set. Defaulting to 1 thread.
+  using 1 OpenMP thread(s) per MPI task
+Loaded 0 plugins from F:\Users\AYUSH\AppData\Local\LAMMPS 30Sep2026 with GUI\plugins
+
+units           metal
+dimension       3
+boundary        p p p
+atom_style      atomic
+
+variable        a equal 2.86650002734819
+
+lattice         bcc ${a}
+lattice         bcc 2.86650002734819
+Lattice spacing in x,y,z = 2.8665 2.8665 2.8665
+
+region          whole block 0 10 0 10 0 10 units lattice
+
+create_box      1 whole
+Created orthogonal box = (0 0 0) to (28.665 28.665 28.665)
+  1 by 1 by 1 MPI processor grid
+create_atoms    1 box
+Created 2000 atoms
+  using lattice units in orthogonal box = (0 0 0) to (28.665 28.665 28.665)
+  create_atoms CPU = 0.000 seconds
+
+mass            1 55.845
+
+pair_style      eam/alloy
+pair_coeff      * * potentials/Fe_Mishin2006.eam.alloy Fe
+
+neighbor        2.0 bin
+neigh_modify    every 1 delay 0 check yes
+
+velocity        all set 0.0 0.0 0.0
+
+# Apply normal strain along x
+
+variable        scale_x equal 1.0+${strain}
+variable        scale_x equal 1.0+-0.005
+
+change_box      all x scale ${scale_x} remap units box
+change_box      all x scale 0.995 remap units box
+Changing box ...
+  orthogonal box = (0.071662501 0 0) to (28.593338 28.665 28.665)
+
+# Relax atomic positions at fixed box
+
+min_style       cg
+
+thermo          100
+thermo_style    custom step atoms pe pxx pyy pzz pxy
+
+minimize        1.0e-12 1.0e-10 1000 10000
+Neighbor list info ...
+  update: every = 1 steps, delay = 0 steps, check = yes
+  max neighbors/atom: 2000, page size: 100000
+  master list distance cutoff = 7.673367
+  ghost atom cutoff = 7.673367
+  binsize = 3.8366835, bins = 8 8 8
+  1 neighbor lists, perpetual/occasional/extra = 1 0 0
+  (1) pair eam/alloy, perpetual
+      attributes: half, newton on
+      pair build: half/bin/atomonly/newton
+      stencil: half/bin/3d
+      bin: standard
+Per MPI rank memory allocation (min/avg/max) = 5.065 | 5.065 | 5.065 Mbytes
+   Step        Atoms        PotEng          Pxx            Pyy            Pzz            Pxy      
+         0        2000  -8559.5568      12066.556      7433.1681      7433.1681     -1.5677141e-11
+         1        2000  -8559.5568      12066.556      7433.1681      7433.1681      1.1153976e-11
+Loop time of 0.006537 on 1 procs for 1 steps with 2000 atoms
+
+239.0% CPU use with 1 MPI tasks x 1 OpenMP threads
+
+Minimization stats:
+  Stopping criterion = energy tolerance
+  Energy initial, next-to-last, final = 
+     -8559.55681171653  -8559.55681171653  -8559.55681171653
+  Force two-norm initial, final = 6.8976322e-13 4.9673182e-13
+  Force max component initial, final = 3.4583447e-14 1.9543395e-14
+  Final line search alpha, max atom move = 1 1.9543395e-14
+  Iterations, force evaluations = 1 2
+
+MPI task timing breakdown:
+Section |  min time  |  avg time  |  max time  |%varavg| %total
+---------------------------------------------------------------
+Pair    | 0.006323   | 0.006323   | 0.006323   |   0.0 | 96.73
+Neigh   | 0          | 0          | 0          |   0.0 |  0.00
+Comm    | 5.5e-05    | 5.5e-05    | 5.5e-05    |   0.0 |  0.84
+Output  | 0          | 0          | 0          |   0.0 |  0.00
+Modify  | 0          | 0          | 0          |   0.0 |  0.00
+Other   |            | 0.000159   |            |       |  2.43
+
+Nlocal:           2000 ave        2000 max        2000 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Nghost:           5471 ave        5471 max        5471 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Neighs:         168000 ave      168000 max      168000 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+
+Total # of neighbors = 168000
+Ave neighs/atom = 84
+Neighbor list builds = 0
+Dangerous builds = 0
+
+run             0
+WARNING: No fixes with time integration, atoms won't move
+For more information see https://docs.lammps.org/err0028 (src/verlet.cpp:60)
+Per MPI rank memory allocation (min/avg/max) = 3.94 | 3.94 | 3.94 Mbytes
+   Step        Atoms        PotEng          Pxx            Pyy            Pzz            Pxy      
+         1        2000  -8559.5568      12066.556      7433.1681      7433.1681      1.1153976e-11
+Loop time of 0 on 1 procs for 0 steps with 2000 atoms
+
+0.0% CPU use with 1 MPI tasks x 1 OpenMP threads
+
+MPI task timing breakdown:
+Section |  min time  |  avg time  |  max time  |%varavg| %total
+---------------------------------------------------------------
+Pair    | 0          | 0          | 0          |   0.0 |  0.00
+Neigh   | 0          | 0          | 0          |   0.0 |  0.00
+Comm    | 0          | 0          | 0          |   0.0 |  0.00
+Output  | 0          | 0          | 0          |   0.0 |  0.00
+Modify  | 0          | 0          | 0          |   0.0 |  0.00
+Other   |            | 0          |            |       |  0.00
+
+Nlocal:           2000 ave        2000 max        2000 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Nghost:           5471 ave        5471 max        5471 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Neighs:         168000 ave      168000 max      168000 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+
+Total # of neighbors = 168000
+Ave neighs/atom = 84
+Neighbor list builds = 0
+Dangerous builds = 0
+
+# Convert pressure (bar) into stress (GPa)
+# Stress = negative pressure tensor
+
+variable        sxx equal -pxx/10000.0
+variable        syy equal -pyy/10000.0
+variable        szz equal -pzz/10000.0
+variable        sxy equal -pxy/10000.0
+
+print "${strain},${sxx},${syy},${szz},${sxy}" append outputs/elastic_normal.csv screen yes
+-0.005,-1.20665560641921,-0.743316812929184,-0.743316812929186,-1.11539762883581e-15
+
+# ==========================================================
+# PART B: Shear deformation
+# ==========================================================
+
+clear
+OMP_NUM_THREADS environment is not set. Defaulting to 1 thread.
+  using 1 OpenMP thread(s) per MPI task
+Loaded 0 plugins from F:\Users\AYUSH\AppData\Local\LAMMPS 30Sep2026 with GUI\plugins
+
+units           metal
+dimension       3
+boundary        p p p
+atom_style      atomic
+
+variable        a equal 2.86650002734819
+
+lattice         bcc ${a}
+lattice         bcc 2.86650002734819
+Lattice spacing in x,y,z = 2.8665 2.8665 2.8665
+
+region          whole block 0 10 0 10 0 10 units lattice
+
+create_box      1 whole
+Created orthogonal box = (0 0 0) to (28.665 28.665 28.665)
+  1 by 1 by 1 MPI processor grid
+create_atoms    1 box
+Created 2000 atoms
+  using lattice units in orthogonal box = (0 0 0) to (28.665 28.665 28.665)
+  create_atoms CPU = 0.000 seconds
+
+mass            1 55.845
+
+pair_style      eam/alloy
+pair_coeff      * * potentials/Fe_Mishin2006.eam.alloy Fe
+
+neighbor        2.0 bin
+neigh_modify    every 1 delay 0 check yes
+
+velocity        all set 0.0 0.0 0.0
+
+# Convert simulation box to triclinic
+
+change_box      all triclinic
+Changing box ...
+  triclinic box = (0 0 0) to (28.665 28.665 28.665) with tilt (0 0 0)
+
+# Apply engineering shear strain
+
+variable        tilt equal ${strain}*ly
+variable        tilt equal -0.005*ly
+
+change_box      all xy delta ${tilt} remap units box
+change_box      all xy delta -0.143325001367409 remap units box
+Changing box ...
+  triclinic box = (0 0 0) to (28.665 28.665 28.665) with tilt (-0.143325 0 0)
+
+# Relax atomic positions at fixed box
+
+min_style       cg
+
+thermo          100
+thermo_style    custom step atoms pe pxx pyy pzz pxy
+
+minimize        1.0e-12 1.0e-10 1000 10000
+Neighbor list info ...
+  update: every = 1 steps, delay = 0 steps, check = yes
+  max neighbors/atom: 2000, page size: 100000
+  master list distance cutoff = 7.673367
+  ghost atom cutoff = 7.673367
+  binsize = 3.8366835, bins = 8 8 8
+  1 neighbor lists, perpetual/occasional/extra = 1 0 0
+  (1) pair eam/alloy, perpetual
+      attributes: half, newton on
+      pair build: half/bin/atomonly/newton/tri
+      stencil: half/bin/3d/tri
+      bin: standard
+Per MPI rank memory allocation (min/avg/max) = 5.065 | 5.065 | 5.065 Mbytes
+   Step        Atoms        PotEng          Pxx            Pyy            Pzz            Pxy      
+         0        2000  -8559.7906      6.9614549      52.209638      84.024098      5702.9702    
+         1        2000  -8559.7906      6.9614549      52.209638      84.024098      5702.9702    
+Loop time of 0.009171 on 1 procs for 1 steps with 2000 atoms
+
+0.0% CPU use with 1 MPI tasks x 1 OpenMP threads
+
+Minimization stats:
+  Stopping criterion = energy tolerance
+  Energy initial, next-to-last, final = 
+     -8559.79055659313  -8559.79055659313  -8559.79055659313
+  Force two-norm initial, final = 1.8944506e-12 7.4060901e-13
+  Force max component initial, final = 1.4553636e-13 3.6217557e-14
+  Final line search alpha, max atom move = 1 3.6217557e-14
+  Iterations, force evaluations = 1 2
+
+MPI task timing breakdown:
+Section |  min time  |  avg time  |  max time  |%varavg| %total
+---------------------------------------------------------------
+Pair    | 0.008812   | 0.008812   | 0.008812   |   0.0 | 96.09
+Neigh   | 0          | 0          | 0          |   0.0 |  0.00
+Comm    | 6.3e-05    | 6.3e-05    | 6.3e-05    |   0.0 |  0.69
+Output  | 0          | 0          | 0          |   0.0 |  0.00
+Modify  | 0          | 0          | 0          |   0.0 |  0.00
+Other   |            | 0.000296   |            |       |  3.23
+
+Nlocal:           2000 ave        2000 max        2000 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Nghost:           5471 ave        5471 max        5471 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Neighs:         168000 ave      168000 max      168000 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+
+Total # of neighbors = 168000
+Ave neighs/atom = 84
+Neighbor list builds = 0
+Dangerous builds = 0
+
+run             0
+WARNING: No fixes with time integration, atoms won't move
+For more information see https://docs.lammps.org/err0028 (src/verlet.cpp:60)
+Per MPI rank memory allocation (min/avg/max) = 3.94 | 3.94 | 3.94 Mbytes
+   Step        Atoms        PotEng          Pxx            Pyy            Pzz            Pxy      
+         1        2000  -8559.7906      6.9614549      52.209638      84.024098      5702.9702    
+Loop time of 1e-06 on 1 procs for 0 steps with 2000 atoms
+
+0.0% CPU use with 1 MPI tasks x 1 OpenMP threads
+
+MPI task timing breakdown:
+Section |  min time  |  avg time  |  max time  |%varavg| %total
+---------------------------------------------------------------
+Pair    | 0          | 0          | 0          |   0.0 |  0.00
+Neigh   | 0          | 0          | 0          |   0.0 |  0.00
+Comm    | 0          | 0          | 0          |   0.0 |  0.00
+Output  | 0          | 0          | 0          |   0.0 |  0.00
+Modify  | 0          | 0          | 0          |   0.0 |  0.00
+Other   |            | 1e-06      |            |       |100.00
+
+Nlocal:           2000 ave        2000 max        2000 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Nghost:           5471 ave        5471 max        5471 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Neighs:         168000 ave      168000 max      168000 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+
+Total # of neighbors = 168000
+Ave neighs/atom = 84
+Neighbor list builds = 0
+Dangerous builds = 0
+
+# Convert stress into GPa
+
+variable        sxx equal -pxx/10000.0
+variable        syy equal -pyy/10000.0
+variable        szz equal -pzz/10000.0
+variable        sxy equal -pxy/10000.0
+
+print "${strain},${sxx},${syy},${szz},${sxy}" append outputs/elastic_shear.csv screen yes
+-0.005,-0.000696145485421945,-0.00522096377890665,-0.00840240982732475,-0.570297017984486
+
+# Next strain value
+
+next            strain
+
+jump            SELF strain_loop
+
+# ==========================================================
+# PART A: Normal deformation
+# ==========================================================
+
+clear
+OMP_NUM_THREADS environment is not set. Defaulting to 1 thread.
+  using 1 OpenMP thread(s) per MPI task
+Loaded 0 plugins from F:\Users\AYUSH\AppData\Local\LAMMPS 30Sep2026 with GUI\plugins
+
+units           metal
+dimension       3
+boundary        p p p
+atom_style      atomic
+
+variable        a equal 2.86650002734819
+
+lattice         bcc ${a}
+lattice         bcc 2.86650002734819
+Lattice spacing in x,y,z = 2.8665 2.8665 2.8665
+
+region          whole block 0 10 0 10 0 10 units lattice
+
+create_box      1 whole
+Created orthogonal box = (0 0 0) to (28.665 28.665 28.665)
+  1 by 1 by 1 MPI processor grid
+create_atoms    1 box
+Created 2000 atoms
+  using lattice units in orthogonal box = (0 0 0) to (28.665 28.665 28.665)
+  create_atoms CPU = 0.000 seconds
+
+mass            1 55.845
+
+pair_style      eam/alloy
+pair_coeff      * * potentials/Fe_Mishin2006.eam.alloy Fe
+
+neighbor        2.0 bin
+neigh_modify    every 1 delay 0 check yes
+
+velocity        all set 0.0 0.0 0.0
+
+# Apply normal strain along x
+
+variable        scale_x equal 1.0+${strain}
+variable        scale_x equal 1.0+-0.002
+
+change_box      all x scale ${scale_x} remap units box
+change_box      all x scale 0.998 remap units box
+Changing box ...
+  orthogonal box = (0.028665 0 0) to (28.636335 28.665 28.665)
+
+# Relax atomic positions at fixed box
+
+min_style       cg
+
+thermo          100
+thermo_style    custom step atoms pe pxx pyy pzz pxy
+
+minimize        1.0e-12 1.0e-10 1000 10000
+Neighbor list info ...
+  update: every = 1 steps, delay = 0 steps, check = yes
+  max neighbors/atom: 2000, page size: 100000
+  master list distance cutoff = 7.673367
+  ghost atom cutoff = 7.673367
+  binsize = 3.8366835, bins = 8 8 8
+  1 neighbor lists, perpetual/occasional/extra = 1 0 0
+  (1) pair eam/alloy, perpetual
+      attributes: half, newton on
+      pair build: half/bin/atomonly/newton
+      stencil: half/bin/3d
+      bin: standard
+Per MPI rank memory allocation (min/avg/max) = 5.065 | 5.065 | 5.065 Mbytes
+   Step        Atoms        PotEng          Pxx            Pyy            Pzz            Pxy      
+         0        2000  -8559.9292      4823.7305      2951.2359      2951.2359      3.4775932e-12
+         1        2000  -8559.9292      4823.7305      2951.2359      2951.2359      4.7484069e-12
+Loop time of 0.006824 on 1 procs for 1 steps with 2000 atoms
+
+229.0% CPU use with 1 MPI tasks x 1 OpenMP threads
+
+Minimization stats:
+  Stopping criterion = energy tolerance
+  Energy initial, next-to-last, final = 
+      -8559.9292331127   -8559.9292331127   -8559.9292331127
+  Force two-norm initial, final = 7.0817376e-13 6.1080577e-13
+  Force max component initial, final = 3.4749981e-14 2.1540061e-14
+  Final line search alpha, max atom move = 1 2.1540061e-14
+  Iterations, force evaluations = 1 2
+
+MPI task timing breakdown:
+Section |  min time  |  avg time  |  max time  |%varavg| %total
+---------------------------------------------------------------
+Pair    | 0.006573   | 0.006573   | 0.006573   |   0.0 | 96.32
+Neigh   | 0          | 0          | 0          |   0.0 |  0.00
+Comm    | 5.6e-05    | 5.6e-05    | 5.6e-05    |   0.0 |  0.82
+Output  | 0          | 0          | 0          |   0.0 |  0.00
+Modify  | 0          | 0          | 0          |   0.0 |  0.00
+Other   |            | 0.000195   |            |       |  2.86
+
+Nlocal:           2000 ave        2000 max        2000 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Nghost:           5471 ave        5471 max        5471 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Neighs:         168000 ave      168000 max      168000 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+
+Total # of neighbors = 168000
+Ave neighs/atom = 84
+Neighbor list builds = 0
+Dangerous builds = 0
+
+run             0
+WARNING: No fixes with time integration, atoms won't move
+For more information see https://docs.lammps.org/err0028 (src/verlet.cpp:60)
+Per MPI rank memory allocation (min/avg/max) = 3.94 | 3.94 | 3.94 Mbytes
+   Step        Atoms        PotEng          Pxx            Pyy            Pzz            Pxy      
+         1        2000  -8559.9292      4823.7305      2951.2359      2951.2359      4.7484069e-12
+Loop time of 0 on 1 procs for 0 steps with 2000 atoms
+
+0.0% CPU use with 1 MPI tasks x 1 OpenMP threads
+
+MPI task timing breakdown:
+Section |  min time  |  avg time  |  max time  |%varavg| %total
+---------------------------------------------------------------
+Pair    | 0          | 0          | 0          |   0.0 |  0.00
+Neigh   | 0          | 0          | 0          |   0.0 |  0.00
+Comm    | 0          | 0          | 0          |   0.0 |  0.00
+Output  | 0          | 0          | 0          |   0.0 |  0.00
+Modify  | 0          | 0          | 0          |   0.0 |  0.00
+Other   |            | 0          |            |       |  0.00
+
+Nlocal:           2000 ave        2000 max        2000 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Nghost:           5471 ave        5471 max        5471 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Neighs:         168000 ave      168000 max      168000 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+
+Total # of neighbors = 168000
+Ave neighs/atom = 84
+Neighbor list builds = 0
+Dangerous builds = 0
+
+# Convert pressure (bar) into stress (GPa)
+# Stress = negative pressure tensor
+
+variable        sxx equal -pxx/10000.0
+variable        syy equal -pyy/10000.0
+variable        szz equal -pzz/10000.0
+variable        sxy equal -pxy/10000.0
+
+print "${strain},${sxx},${syy},${szz},${sxy}" append outputs/elastic_normal.csv screen yes
+-0.002,-0.482373047648194,-0.295123591004941,-0.295123591004925,-4.74840687735527e-16
+
+# ==========================================================
+# PART B: Shear deformation
+# ==========================================================
+
+clear
+OMP_NUM_THREADS environment is not set. Defaulting to 1 thread.
+  using 1 OpenMP thread(s) per MPI task
+Loaded 0 plugins from F:\Users\AYUSH\AppData\Local\LAMMPS 30Sep2026 with GUI\plugins
+
+units           metal
+dimension       3
+boundary        p p p
+atom_style      atomic
+
+variable        a equal 2.86650002734819
+
+lattice         bcc ${a}
+lattice         bcc 2.86650002734819
+Lattice spacing in x,y,z = 2.8665 2.8665 2.8665
+
+region          whole block 0 10 0 10 0 10 units lattice
+
+create_box      1 whole
+Created orthogonal box = (0 0 0) to (28.665 28.665 28.665)
+  1 by 1 by 1 MPI processor grid
+create_atoms    1 box
+Created 2000 atoms
+  using lattice units in orthogonal box = (0 0 0) to (28.665 28.665 28.665)
+  create_atoms CPU = 0.001 seconds
+
+mass            1 55.845
+
+pair_style      eam/alloy
+pair_coeff      * * potentials/Fe_Mishin2006.eam.alloy Fe
+
+neighbor        2.0 bin
+neigh_modify    every 1 delay 0 check yes
+
+velocity        all set 0.0 0.0 0.0
+
+# Convert simulation box to triclinic
+
+change_box      all triclinic
+Changing box ...
+  triclinic box = (0 0 0) to (28.665 28.665 28.665) with tilt (0 0 0)
+
+# Apply engineering shear strain
+
+variable        tilt equal ${strain}*ly
+variable        tilt equal -0.002*ly
+
+change_box      all xy delta ${tilt} remap units box
+change_box      all xy delta -0.0573300005469638 remap units box
+Changing box ...
+  triclinic box = (0 0 0) to (28.665 28.665 28.665) with tilt (-0.057330001 0 0)
+
+# Relax atomic positions at fixed box
+
+min_style       cg
+
+thermo          100
+thermo_style    custom step atoms pe pxx pyy pzz pxy
+
+minimize        1.0e-12 1.0e-10 1000 10000
+Neighbor list info ...
+  update: every = 1 steps, delay = 0 steps, check = yes
+  max neighbors/atom: 2000, page size: 100000
+  master list distance cutoff = 7.673367
+  ghost atom cutoff = 7.673367
+  binsize = 3.8366835, bins = 8 8 8
+  1 neighbor lists, perpetual/occasional/extra = 1 0 0
+  (1) pair eam/alloy, perpetual
+      attributes: half, newton on
+      pair build: half/bin/atomonly/newton/tri
+      stencil: half/bin/3d/tri
+      bin: standard
+Per MPI rank memory allocation (min/avg/max) = 5.065 | 5.065 | 5.065 Mbytes
+   Step        Atoms        PotEng          Pxx            Pyy            Pzz            Pxy      
+         0        2000  -8559.9666      1.0842117      8.3224986      13.413671      2280.8979    
+         1        2000  -8559.9666      1.0842117      8.3224986      13.413671      2280.8979    
+Loop time of 0.011228 on 1 procs for 1 steps with 2000 atoms
+
+0.0% CPU use with 1 MPI tasks x 1 OpenMP threads
+
+Minimization stats:
+  Stopping criterion = energy tolerance
+  Energy initial, next-to-last, final = 
+     -8559.96660772023  -8559.96660772023  -8559.96660772023
+  Force two-norm initial, final = 1.7607443e-12 6.9921072e-13
+  Force max component initial, final = 1.219233e-13 3.8897705e-14
+  Final line search alpha, max atom move = 1 3.8897705e-14
+  Iterations, force evaluations = 1 2
+
+MPI task timing breakdown:
+Section |  min time  |  avg time  |  max time  |%varavg| %total
+---------------------------------------------------------------
+Pair    | 0.010753   | 0.010753   | 0.010753   |   0.0 | 95.77
+Neigh   | 0          | 0          | 0          |   0.0 |  0.00
+Comm    | 0.000108   | 0.000108   | 0.000108   |   0.0 |  0.96
+Output  | 0          | 0          | 0          |   0.0 |  0.00
+Modify  | 0          | 0          | 0          |   0.0 |  0.00
+Other   |            | 0.000367   |            |       |  3.27
+
+Nlocal:           2000 ave        2000 max        2000 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Nghost:           5471 ave        5471 max        5471 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Neighs:         168000 ave      168000 max      168000 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+
+Total # of neighbors = 168000
+Ave neighs/atom = 84
+Neighbor list builds = 0
+Dangerous builds = 0
+
+run             0
+WARNING: No fixes with time integration, atoms won't move
+For more information see https://docs.lammps.org/err0028 (src/verlet.cpp:60)
+Per MPI rank memory allocation (min/avg/max) = 3.94 | 3.94 | 3.94 Mbytes
+   Step        Atoms        PotEng          Pxx            Pyy            Pzz            Pxy      
+         1        2000  -8559.9666      1.0842117      8.3224986      13.413671      2280.8979    
+Loop time of 1e-06 on 1 procs for 0 steps with 2000 atoms
+
+0.0% CPU use with 1 MPI tasks x 1 OpenMP threads
+
+MPI task timing breakdown:
+Section |  min time  |  avg time  |  max time  |%varavg| %total
+---------------------------------------------------------------
+Pair    | 0          | 0          | 0          |   0.0 |  0.00
+Neigh   | 0          | 0          | 0          |   0.0 |  0.00
+Comm    | 0          | 0          | 0          |   0.0 |  0.00
+Output  | 0          | 0          | 0          |   0.0 |  0.00
+Modify  | 0          | 0          | 0          |   0.0 |  0.00
+Other   |            | 1e-06      |            |       |100.00
+
+Nlocal:           2000 ave        2000 max        2000 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Nghost:           5471 ave        5471 max        5471 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Neighs:         168000 ave      168000 max      168000 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+
+Total # of neighbors = 168000
+Ave neighs/atom = 84
+Neighbor list builds = 0
+Dangerous builds = 0
+
+# Convert stress into GPa
+
+variable        sxx equal -pxx/10000.0
+variable        syy equal -pyy/10000.0
+variable        szz equal -pzz/10000.0
+variable        sxy equal -pxy/10000.0
+
+print "${strain},${sxx},${syy},${szz},${sxy}" append outputs/elastic_shear.csv screen yes
+-0.002,-0.000108421170562886,-0.000832249862351502,-0.00134136708105607,-0.22808978568236
+
+# Next strain value
+
+next            strain
+
+jump            SELF strain_loop
+
+# ==========================================================
+# PART A: Normal deformation
+# ==========================================================
+
+clear
+OMP_NUM_THREADS environment is not set. Defaulting to 1 thread.
+  using 1 OpenMP thread(s) per MPI task
+Loaded 0 plugins from F:\Users\AYUSH\AppData\Local\LAMMPS 30Sep2026 with GUI\plugins
+
+units           metal
+dimension       3
+boundary        p p p
+atom_style      atomic
+
+variable        a equal 2.86650002734819
+
+lattice         bcc ${a}
+lattice         bcc 2.86650002734819
+Lattice spacing in x,y,z = 2.8665 2.8665 2.8665
+
+region          whole block 0 10 0 10 0 10 units lattice
+
+create_box      1 whole
+Created orthogonal box = (0 0 0) to (28.665 28.665 28.665)
+  1 by 1 by 1 MPI processor grid
+create_atoms    1 box
+Created 2000 atoms
+  using lattice units in orthogonal box = (0 0 0) to (28.665 28.665 28.665)
+  create_atoms CPU = 0.000 seconds
+
+mass            1 55.845
+
+pair_style      eam/alloy
+pair_coeff      * * potentials/Fe_Mishin2006.eam.alloy Fe
+
+neighbor        2.0 bin
+neigh_modify    every 1 delay 0 check yes
+
+velocity        all set 0.0 0.0 0.0
+
+# Apply normal strain along x
+
+variable        scale_x equal 1.0+${strain}
+variable        scale_x equal 1.0+-0.001
+
+change_box      all x scale ${scale_x} remap units box
+change_box      all x scale 0.999 remap units box
+Changing box ...
+  orthogonal box = (0.0143325 0 0) to (28.650668 28.665 28.665)
+
+# Relax atomic positions at fixed box
+
+min_style       cg
+
+thermo          100
+thermo_style    custom step atoms pe pxx pyy pzz pxy
+
+minimize        1.0e-12 1.0e-10 1000 10000
+Neighbor list info ...
+  update: every = 1 steps, delay = 0 steps, check = yes
+  max neighbors/atom: 2000, page size: 100000
+  master list distance cutoff = 7.673367
+  ghost atom cutoff = 7.673367
+  binsize = 3.8366835, bins = 8 8 8
+  1 neighbor lists, perpetual/occasional/extra = 1 0 0
+  (1) pair eam/alloy, perpetual
+      attributes: half, newton on
+      pair build: half/bin/atomonly/newton
+      stencil: half/bin/3d
+      bin: standard
+Per MPI rank memory allocation (min/avg/max) = 5.065 | 5.065 | 5.065 Mbytes
+   Step        Atoms        PotEng          Pxx            Pyy            Pzz            Pxy      
+         0        2000  -8559.9824      2411.4757      1472.0143      1472.0143      4.6439614e-12
+         1        2000  -8559.9824      2411.4757      1472.0143      1472.0143      3.8747241e-11
+Loop time of 0.008529 on 1 procs for 1 steps with 2000 atoms
+
+183.2% CPU use with 1 MPI tasks x 1 OpenMP threads
+
+Minimization stats:
+  Stopping criterion = energy tolerance
+  Energy initial, next-to-last, final = 
+     -8559.98241424546  -8559.98241424546  -8559.98241424546
+  Force two-norm initial, final = 1.2663686e-12 5.8250304e-13
+  Force max component initial, final = 6.3574146e-14 2.0709129e-14
+  Final line search alpha, max atom move = 1 2.0709129e-14
+  Iterations, force evaluations = 1 2
+
+MPI task timing breakdown:
+Section |  min time  |  avg time  |  max time  |%varavg| %total
+---------------------------------------------------------------
+Pair    | 0.008172   | 0.008172   | 0.008172   |   0.0 | 95.81
+Neigh   | 0          | 0          | 0          |   0.0 |  0.00
+Comm    | 6.9e-05    | 6.9e-05    | 6.9e-05    |   0.0 |  0.81
+Output  | 0          | 0          | 0          |   0.0 |  0.00
+Modify  | 0          | 0          | 0          |   0.0 |  0.00
+Other   |            | 0.000288   |            |       |  3.38
+
+Nlocal:           2000 ave        2000 max        2000 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Nghost:           5471 ave        5471 max        5471 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Neighs:         168000 ave      168000 max      168000 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+
+Total # of neighbors = 168000
+Ave neighs/atom = 84
+Neighbor list builds = 0
+Dangerous builds = 0
+
+run             0
+WARNING: No fixes with time integration, atoms won't move
+For more information see https://docs.lammps.org/err0028 (src/verlet.cpp:60)
+Per MPI rank memory allocation (min/avg/max) = 3.94 | 3.94 | 3.94 Mbytes
+   Step        Atoms        PotEng          Pxx            Pyy            Pzz            Pxy      
+         1        2000  -8559.9824      2411.4757      1472.0143      1472.0143      3.8747241e-11
+Loop time of 1e-06 on 1 procs for 0 steps with 2000 atoms
+
+0.0% CPU use with 1 MPI tasks x 1 OpenMP threads
+
+MPI task timing breakdown:
+Section |  min time  |  avg time  |  max time  |%varavg| %total
+---------------------------------------------------------------
+Pair    | 0          | 0          | 0          |   0.0 |  0.00
+Neigh   | 0          | 0          | 0          |   0.0 |  0.00
+Comm    | 0          | 0          | 0          |   0.0 |  0.00
+Output  | 0          | 0          | 0          |   0.0 |  0.00
+Modify  | 0          | 0          | 0          |   0.0 |  0.00
+Other   |            | 1e-06      |            |       |100.00
+
+Nlocal:           2000 ave        2000 max        2000 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Nghost:           5471 ave        5471 max        5471 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Neighs:         168000 ave      168000 max      168000 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+
+Total # of neighbors = 168000
+Ave neighs/atom = 84
+Neighbor list builds = 0
+Dangerous builds = 0
+
+# Convert pressure (bar) into stress (GPa)
+# Stress = negative pressure tensor
+
+variable        sxx equal -pxx/10000.0
+variable        syy equal -pyy/10000.0
+variable        szz equal -pzz/10000.0
+variable        sxy equal -pxy/10000.0
+
+print "${strain},${sxx},${syy},${szz},${sxy}" append outputs/elastic_normal.csv screen yes
+-0.001,-0.241147573873738,-0.147201429282325,-0.147201429282328,-3.87472408071237e-15
+
+# ==========================================================
+# PART B: Shear deformation
+# ==========================================================
+
+clear
+OMP_NUM_THREADS environment is not set. Defaulting to 1 thread.
+  using 1 OpenMP thread(s) per MPI task
+Loaded 0 plugins from F:\Users\AYUSH\AppData\Local\LAMMPS 30Sep2026 with GUI\plugins
+
+units           metal
+dimension       3
+boundary        p p p
+atom_style      atomic
+
+variable        a equal 2.86650002734819
+
+lattice         bcc ${a}
+lattice         bcc 2.86650002734819
+Lattice spacing in x,y,z = 2.8665 2.8665 2.8665
+
+region          whole block 0 10 0 10 0 10 units lattice
+
+create_box      1 whole
+Created orthogonal box = (0 0 0) to (28.665 28.665 28.665)
+  1 by 1 by 1 MPI processor grid
+create_atoms    1 box
+Created 2000 atoms
+  using lattice units in orthogonal box = (0 0 0) to (28.665 28.665 28.665)
+  create_atoms CPU = 0.000 seconds
+
+mass            1 55.845
+
+pair_style      eam/alloy
+pair_coeff      * * potentials/Fe_Mishin2006.eam.alloy Fe
+
+neighbor        2.0 bin
+neigh_modify    every 1 delay 0 check yes
+
+velocity        all set 0.0 0.0 0.0
+
+# Convert simulation box to triclinic
+
+change_box      all triclinic
+Changing box ...
+  triclinic box = (0 0 0) to (28.665 28.665 28.665) with tilt (0 0 0)
+
+# Apply engineering shear strain
+
+variable        tilt equal ${strain}*ly
+variable        tilt equal -0.001*ly
+
+change_box      all xy delta ${tilt} remap units box
+change_box      all xy delta -0.0286650002734819 remap units box
+Changing box ...
+  triclinic box = (0 0 0) to (28.665 28.665 28.665) with tilt (-0.028665 0 0)
+
+# Relax atomic positions at fixed box
+
+min_style       cg
+
+thermo          100
+thermo_style    custom step atoms pe pxx pyy pzz pxy
+
+minimize        1.0e-12 1.0e-10 1000 10000
+Neighbor list info ...
+  update: every = 1 steps, delay = 0 steps, check = yes
+  max neighbors/atom: 2000, page size: 100000
+  master list distance cutoff = 7.673367
+  ghost atom cutoff = 7.673367
+  binsize = 3.8366835, bins = 8 8 8
+  1 neighbor lists, perpetual/occasional/extra = 1 0 0
+  (1) pair eam/alloy, perpetual
+      attributes: half, newton on
+      pair build: half/bin/atomonly/newton/tri
+      stencil: half/bin/3d/tri
+      bin: standard
+Per MPI rank memory allocation (min/avg/max) = 5.065 | 5.065 | 5.065 Mbytes
+   Step        Atoms        PotEng          Pxx            Pyy            Pzz            Pxy      
+         0        2000  -8559.9918      0.27565722     2.0852         3.3566591      1140.43      
+         1        2000  -8559.9918      0.27565722     2.0852         3.3566591      1140.43      
+Loop time of 0.010647 on 1 procs for 1 steps with 2000 atoms
+
+0.0% CPU use with 1 MPI tasks x 1 OpenMP threads
+
+Minimization stats:
+  Stopping criterion = energy tolerance
+  Energy initial, next-to-last, final = 
+     -8559.99175599009  -8559.99175599009  -8559.99175599009
+  Force two-norm initial, final = 1.7998698e-12 6.8949113e-13
+  Force max component initial, final = 1.662559e-13 3.895495e-14
+  Final line search alpha, max atom move = 1 3.895495e-14
+  Iterations, force evaluations = 1 2
+
+MPI task timing breakdown:
+Section |  min time  |  avg time  |  max time  |%varavg| %total
+---------------------------------------------------------------
+Pair    | 0.010257   | 0.010257   | 0.010257   |   0.0 | 96.34
+Neigh   | 0          | 0          | 0          |   0.0 |  0.00
+Comm    | 7.1e-05    | 7.1e-05    | 7.1e-05    |   0.0 |  0.67
+Output  | 0          | 0          | 0          |   0.0 |  0.00
+Modify  | 0          | 0          | 0          |   0.0 |  0.00
+Other   |            | 0.000319   |            |       |  3.00
+
+Nlocal:           2000 ave        2000 max        2000 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Nghost:           5471 ave        5471 max        5471 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Neighs:         168000 ave      168000 max      168000 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+
+Total # of neighbors = 168000
+Ave neighs/atom = 84
+Neighbor list builds = 0
+Dangerous builds = 0
+
+run             0
+WARNING: No fixes with time integration, atoms won't move
+For more information see https://docs.lammps.org/err0028 (src/verlet.cpp:60)
+Per MPI rank memory allocation (min/avg/max) = 3.94 | 3.94 | 3.94 Mbytes
+   Step        Atoms        PotEng          Pxx            Pyy            Pzz            Pxy      
+         1        2000  -8559.9918      0.27565722     2.0852         3.3566591      1140.43      
+Loop time of 0 on 1 procs for 0 steps with 2000 atoms
+
+0.0% CPU use with 1 MPI tasks x 1 OpenMP threads
+
+MPI task timing breakdown:
+Section |  min time  |  avg time  |  max time  |%varavg| %total
+---------------------------------------------------------------
+Pair    | 0          | 0          | 0          |   0.0 |  0.00
+Neigh   | 0          | 0          | 0          |   0.0 |  0.00
+Comm    | 0          | 0          | 0          |   0.0 |  0.00
+Output  | 0          | 0          | 0          |   0.0 |  0.00
+Modify  | 0          | 0          | 0          |   0.0 |  0.00
+Other   |            | 0          |            |       |  0.00
+
+Nlocal:           2000 ave        2000 max        2000 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Nghost:           5471 ave        5471 max        5471 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Neighs:         168000 ave      168000 max      168000 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+
+Total # of neighbors = 168000
+Ave neighs/atom = 84
+Neighbor list builds = 0
+Dangerous builds = 0
+
+# Convert stress into GPa
+
+variable        sxx equal -pxx/10000.0
+variable        syy equal -pyy/10000.0
+variable        szz equal -pzz/10000.0
+variable        sxy equal -pxy/10000.0
+
+print "${strain},${sxx},${syy},${szz},${sxy}" append outputs/elastic_shear.csv screen yes
+-0.001,-2.75657218223559e-05,-0.000208519998447328,-0.000335665910915091,-0.114043003580292
+
+# Next strain value
+
+next            strain
+
+jump            SELF strain_loop
+
+# ==========================================================
+# PART A: Normal deformation
+# ==========================================================
+
+clear
+OMP_NUM_THREADS environment is not set. Defaulting to 1 thread.
+  using 1 OpenMP thread(s) per MPI task
+Loaded 0 plugins from F:\Users\AYUSH\AppData\Local\LAMMPS 30Sep2026 with GUI\plugins
+
+units           metal
+dimension       3
+boundary        p p p
+atom_style      atomic
+
+variable        a equal 2.86650002734819
+
+lattice         bcc ${a}
+lattice         bcc 2.86650002734819
+Lattice spacing in x,y,z = 2.8665 2.8665 2.8665
+
+region          whole block 0 10 0 10 0 10 units lattice
+
+create_box      1 whole
+Created orthogonal box = (0 0 0) to (28.665 28.665 28.665)
+  1 by 1 by 1 MPI processor grid
+create_atoms    1 box
+Created 2000 atoms
+  using lattice units in orthogonal box = (0 0 0) to (28.665 28.665 28.665)
+  create_atoms CPU = 0.000 seconds
+
+mass            1 55.845
+
+pair_style      eam/alloy
+pair_coeff      * * potentials/Fe_Mishin2006.eam.alloy Fe
+
+neighbor        2.0 bin
+neigh_modify    every 1 delay 0 check yes
+
+velocity        all set 0.0 0.0 0.0
+
+# Apply normal strain along x
+
+variable        scale_x equal 1.0+${strain}
+variable        scale_x equal 1.0+0.0
+
+change_box      all x scale ${scale_x} remap units box
+change_box      all x scale 1 remap units box
+Changing box ...
+  orthogonal box = (0 0 0) to (28.665 28.665 28.665)
+
+# Relax atomic positions at fixed box
+
+min_style       cg
+
+thermo          100
+thermo_style    custom step atoms pe pxx pyy pzz pxy
+
+minimize        1.0e-12 1.0e-10 1000 10000
+Neighbor list info ...
+  update: every = 1 steps, delay = 0 steps, check = yes
+  max neighbors/atom: 2000, page size: 100000
+  master list distance cutoff = 7.673367
+  ghost atom cutoff = 7.673367
+  binsize = 3.8366835, bins = 8 8 8
+  1 neighbor lists, perpetual/occasional/extra = 1 0 0
+  (1) pair eam/alloy, perpetual
+      attributes: half, newton on
+      pair build: half/bin/atomonly/newton
+      stencil: half/bin/3d
+      bin: standard
+Per MPI rank memory allocation (min/avg/max) = 5.065 | 5.065 | 5.065 Mbytes
+   Step        Atoms        PotEng          Pxx            Pyy            Pzz            Pxy      
+         0        2000  -8560.0001      0.0023608662   0.0023608662   0.0023608662   1.0807925e-11
+         1        2000  -8560.0001      0.0023608663   0.0023608663   0.0023608662   2.4718797e-11
+Loop time of 0.007701 on 1 procs for 1 steps with 2000 atoms
+
+0.0% CPU use with 1 MPI tasks x 1 OpenMP threads
+
+Minimization stats:
+  Stopping criterion = energy tolerance
+  Energy initial, next-to-last, final = 
+     -8560.00013869726  -8560.00013869726  -8560.00013869726
+  Force two-norm initial, final = 6.4727971e-13 6.500297e-13
+  Force max component initial, final = 1.9040325e-14 2.1371793e-14
+  Final line search alpha, max atom move = 1 2.1371793e-14
+  Iterations, force evaluations = 1 2
+
+MPI task timing breakdown:
+Section |  min time  |  avg time  |  max time  |%varavg| %total
+---------------------------------------------------------------
+Pair    | 0.007406   | 0.007406   | 0.007406   |   0.0 | 96.17
+Neigh   | 0          | 0          | 0          |   0.0 |  0.00
+Comm    | 6.2e-05    | 6.2e-05    | 6.2e-05    |   0.0 |  0.81
+Output  | 0          | 0          | 0          |   0.0 |  0.00
+Modify  | 0          | 0          | 0          |   0.0 |  0.00
+Other   |            | 0.000233   |            |       |  3.03
+
+Nlocal:           2000 ave        2000 max        2000 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Nghost:           5471 ave        5471 max        5471 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Neighs:         168000 ave      168000 max      168000 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+
+Total # of neighbors = 168000
+Ave neighs/atom = 84
+Neighbor list builds = 0
+Dangerous builds = 0
+
+run             0
+WARNING: No fixes with time integration, atoms won't move
+For more information see https://docs.lammps.org/err0028 (src/verlet.cpp:60)
+Per MPI rank memory allocation (min/avg/max) = 3.94 | 3.94 | 3.94 Mbytes
+   Step        Atoms        PotEng          Pxx            Pyy            Pzz            Pxy      
+         1        2000  -8560.0001      0.0023608663   0.0023608663   0.0023608662   2.4718797e-11
+Loop time of 0 on 1 procs for 0 steps with 2000 atoms
+
+0.0% CPU use with 1 MPI tasks x 1 OpenMP threads
+
+MPI task timing breakdown:
+Section |  min time  |  avg time  |  max time  |%varavg| %total
+---------------------------------------------------------------
+Pair    | 0          | 0          | 0          |   0.0 |  0.00
+Neigh   | 0          | 0          | 0          |   0.0 |  0.00
+Comm    | 0          | 0          | 0          |   0.0 |  0.00
+Output  | 0          | 0          | 0          |   0.0 |  0.00
+Modify  | 0          | 0          | 0          |   0.0 |  0.00
+Other   |            | 0          |            |       |  0.00
+
+Nlocal:           2000 ave        2000 max        2000 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Nghost:           5471 ave        5471 max        5471 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Neighs:         168000 ave      168000 max      168000 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+
+Total # of neighbors = 168000
+Ave neighs/atom = 84
+Neighbor list builds = 0
+Dangerous builds = 0
+
+# Convert pressure (bar) into stress (GPa)
+# Stress = negative pressure tensor
+
+variable        sxx equal -pxx/10000.0
+variable        syy equal -pyy/10000.0
+variable        szz equal -pzz/10000.0
+variable        sxy equal -pxy/10000.0
+
+print "${strain},${sxx},${syy},${szz},${sxy}" append outputs/elastic_normal.csv screen yes
+0.0,-2.36086626464998e-07,-2.36086627402396e-07,-2.36086622355834e-07,-2.47187968158129e-15
+
+# ==========================================================
+# PART B: Shear deformation
+# ==========================================================
+
+clear
+OMP_NUM_THREADS environment is not set. Defaulting to 1 thread.
+  using 1 OpenMP thread(s) per MPI task
+Loaded 0 plugins from F:\Users\AYUSH\AppData\Local\LAMMPS 30Sep2026 with GUI\plugins
+
+units           metal
+dimension       3
+boundary        p p p
+atom_style      atomic
+
+variable        a equal 2.86650002734819
+
+lattice         bcc ${a}
+lattice         bcc 2.86650002734819
+Lattice spacing in x,y,z = 2.8665 2.8665 2.8665
+
+region          whole block 0 10 0 10 0 10 units lattice
+
+create_box      1 whole
+Created orthogonal box = (0 0 0) to (28.665 28.665 28.665)
+  1 by 1 by 1 MPI processor grid
+create_atoms    1 box
+Created 2000 atoms
+  using lattice units in orthogonal box = (0 0 0) to (28.665 28.665 28.665)
+  create_atoms CPU = 0.001 seconds
+
+mass            1 55.845
+
+pair_style      eam/alloy
+pair_coeff      * * potentials/Fe_Mishin2006.eam.alloy Fe
+
+neighbor        2.0 bin
+neigh_modify    every 1 delay 0 check yes
+
+velocity        all set 0.0 0.0 0.0
+
+# Convert simulation box to triclinic
+
+change_box      all triclinic
+Changing box ...
+  triclinic box = (0 0 0) to (28.665 28.665 28.665) with tilt (0 0 0)
+
+# Apply engineering shear strain
+
+variable        tilt equal ${strain}*ly
+variable        tilt equal 0.0*ly
+
+change_box      all xy delta ${tilt} remap units box
+change_box      all xy delta 0 remap units box
+Changing box ...
+  triclinic box = (0 0 0) to (28.665 28.665 28.665) with tilt (0 0 0)
+
+# Relax atomic positions at fixed box
+
+min_style       cg
+
+thermo          100
+thermo_style    custom step atoms pe pxx pyy pzz pxy
+
+minimize        1.0e-12 1.0e-10 1000 10000
+Neighbor list info ...
+  update: every = 1 steps, delay = 0 steps, check = yes
+  max neighbors/atom: 2000, page size: 100000
+  master list distance cutoff = 7.673367
+  ghost atom cutoff = 7.673367
+  binsize = 3.8366835, bins = 8 8 8
+  1 neighbor lists, perpetual/occasional/extra = 1 0 0
+  (1) pair eam/alloy, perpetual
+      attributes: half, newton on
+      pair build: half/bin/atomonly/newton/tri
+      stencil: half/bin/3d/tri
+      bin: standard
+Per MPI rank memory allocation (min/avg/max) = 5.065 | 5.065 | 5.065 Mbytes
+   Step        Atoms        PotEng          Pxx            Pyy            Pzz            Pxy      
+         0        2000  -8560.0001      0.0023608662   0.0023608663   0.0023608658  -5.6584191e-11
+         1        2000  -8560.0001      0.0023608662   0.0023608663   0.0023608658  -9.4709289e-11
+Loop time of 0.008148 on 1 procs for 1 steps with 2000 atoms
+
+0.0% CPU use with 1 MPI tasks x 1 OpenMP threads
+
+Minimization stats:
+  Stopping criterion = energy tolerance
+  Energy initial, next-to-last, final = 
+     -8560.00013869677  -8560.00013869677  -8560.00013869677
+  Force two-norm initial, final = 6.4033254e-13 6.4439689e-13
+  Force max component initial, final = 1.9984014e-14 2.1111585e-14
+  Final line search alpha, max atom move = 1 2.1111585e-14
+  Iterations, force evaluations = 1 2
+
+MPI task timing breakdown:
+Section |  min time  |  avg time  |  max time  |%varavg| %total
+---------------------------------------------------------------
+Pair    | 0.007832   | 0.007832   | 0.007832   |   0.0 | 96.12
+Neigh   | 0          | 0          | 0          |   0.0 |  0.00
+Comm    | 6.2e-05    | 6.2e-05    | 6.2e-05    |   0.0 |  0.76
+Output  | 0          | 0          | 0          |   0.0 |  0.00
+Modify  | 0          | 0          | 0          |   0.0 |  0.00
+Other   |            | 0.000254   |            |       |  3.12
+
+Nlocal:           2000 ave        2000 max        2000 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Nghost:           5471 ave        5471 max        5471 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Neighs:         168000 ave      168000 max      168000 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+
+Total # of neighbors = 168000
+Ave neighs/atom = 84
+Neighbor list builds = 0
+Dangerous builds = 0
+
+run             0
+WARNING: No fixes with time integration, atoms won't move
+For more information see https://docs.lammps.org/err0028 (src/verlet.cpp:60)
+Per MPI rank memory allocation (min/avg/max) = 3.94 | 3.94 | 3.94 Mbytes
+   Step        Atoms        PotEng          Pxx            Pyy            Pzz            Pxy      
+         1        2000  -8560.0001      0.0023608662   0.0023608663   0.0023608659  -1.3540964e-10
+Loop time of 1e-06 on 1 procs for 0 steps with 2000 atoms
+
+0.0% CPU use with 1 MPI tasks x 1 OpenMP threads
+
+MPI task timing breakdown:
+Section |  min time  |  avg time  |  max time  |%varavg| %total
+---------------------------------------------------------------
+Pair    | 0          | 0          | 0          |   0.0 |  0.00
+Neigh   | 0          | 0          | 0          |   0.0 |  0.00
+Comm    | 0          | 0          | 0          |   0.0 |  0.00
+Output  | 0          | 0          | 0          |   0.0 |  0.00
+Modify  | 0          | 0          | 0          |   0.0 |  0.00
+Other   |            | 1e-06      |            |       |100.00
+
+Nlocal:           2000 ave        2000 max        2000 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Nghost:           5471 ave        5471 max        5471 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Neighs:         168000 ave      168000 max      168000 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+
+Total # of neighbors = 168000
+Ave neighs/atom = 84
+Neighbor list builds = 0
+Dangerous builds = 0
+
+# Convert stress into GPa
+
+variable        sxx equal -pxx/10000.0
+variable        syy equal -pyy/10000.0
+variable        szz equal -pzz/10000.0
+variable        sxy equal -pxy/10000.0
+
+print "${strain},${sxx},${syy},${szz},${sxy}" append outputs/elastic_shear.csv screen yes
+0.0,-2.36086620893616e-07,-2.36086631941507e-07,-2.36086590720919e-07,1.35409635037442e-14
+
+# Next strain value
+
+next            strain
+
+jump            SELF strain_loop
+
+# ==========================================================
+# PART A: Normal deformation
+# ==========================================================
+
+clear
+OMP_NUM_THREADS environment is not set. Defaulting to 1 thread.
+  using 1 OpenMP thread(s) per MPI task
+Loaded 0 plugins from F:\Users\AYUSH\AppData\Local\LAMMPS 30Sep2026 with GUI\plugins
+
+units           metal
+dimension       3
+boundary        p p p
+atom_style      atomic
+
+variable        a equal 2.86650002734819
+
+lattice         bcc ${a}
+lattice         bcc 2.86650002734819
+Lattice spacing in x,y,z = 2.8665 2.8665 2.8665
+
+region          whole block 0 10 0 10 0 10 units lattice
+
+create_box      1 whole
+Created orthogonal box = (0 0 0) to (28.665 28.665 28.665)
+  1 by 1 by 1 MPI processor grid
+create_atoms    1 box
+Created 2000 atoms
+  using lattice units in orthogonal box = (0 0 0) to (28.665 28.665 28.665)
+  create_atoms CPU = 0.000 seconds
+
+mass            1 55.845
+
+pair_style      eam/alloy
+pair_coeff      * * potentials/Fe_Mishin2006.eam.alloy Fe
+
+neighbor        2.0 bin
+neigh_modify    every 1 delay 0 check yes
+
+velocity        all set 0.0 0.0 0.0
+
+# Apply normal strain along x
+
+variable        scale_x equal 1.0+${strain}
+variable        scale_x equal 1.0+0.001
+
+change_box      all x scale ${scale_x} remap units box
+change_box      all x scale 1.001 remap units box
+Changing box ...
+  orthogonal box = (-0.0143325 0 0) to (28.679333 28.665 28.665)
+
+# Relax atomic positions at fixed box
+
+min_style       cg
+
+thermo          100
+thermo_style    custom step atoms pe pxx pyy pzz pxy
+
+minimize        1.0e-12 1.0e-10 1000 10000
+Neighbor list info ...
+  update: every = 1 steps, delay = 0 steps, check = yes
+  max neighbors/atom: 2000, page size: 100000
+  master list distance cutoff = 7.673367
+  ghost atom cutoff = 7.673367
+  binsize = 3.8366835, bins = 8 8 8
+  1 neighbor lists, perpetual/occasional/extra = 1 0 0
+  (1) pair eam/alloy, perpetual
+      attributes: half, newton on
+      pair build: half/bin/atomonly/newton
+      stencil: half/bin/3d
+      bin: standard
+Per MPI rank memory allocation (min/avg/max) = 5.065 | 5.065 | 5.065 Mbytes
+   Step        Atoms        PotEng          Pxx            Pyy            Pzz            Pxy      
+         0        2000  -8559.9824     -2410.7682     -1464.8811     -1464.8811     -2.1987512e-11
+         1        2000  -8559.9824     -2410.7682     -1464.8811     -1464.8811     -1.3275025e-11
+Loop time of 0.006628 on 1 procs for 1 steps with 2000 atoms
+
+0.0% CPU use with 1 MPI tasks x 1 OpenMP threads
+
+Minimization stats:
+  Stopping criterion = energy tolerance
+  Energy initial, next-to-last, final = 
+     -8559.98241762838  -8559.98241762838  -8559.98241762838
+  Force two-norm initial, final = 7.7967902e-13 6.4414094e-13
+  Force max component initial, final = 3.3261588e-14 2.1538327e-14
+  Final line search alpha, max atom move = 1 2.1538327e-14
+  Iterations, force evaluations = 1 2
+
+MPI task timing breakdown:
+Section |  min time  |  avg time  |  max time  |%varavg| %total
+---------------------------------------------------------------
+Pair    | 0.00629    | 0.00629    | 0.00629    |   0.0 | 94.90
+Neigh   | 0          | 0          | 0          |   0.0 |  0.00
+Comm    | 5.3e-05    | 5.3e-05    | 5.3e-05    |   0.0 |  0.80
+Output  | 0          | 0          | 0          |   0.0 |  0.00
+Modify  | 0          | 0          | 0          |   0.0 |  0.00
+Other   |            | 0.000285   |            |       |  4.30
+
+Nlocal:           2000 ave        2000 max        2000 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Nghost:           5471 ave        5471 max        5471 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Neighs:         168000 ave      168000 max      168000 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+
+Total # of neighbors = 168000
+Ave neighs/atom = 84
+Neighbor list builds = 0
+Dangerous builds = 0
+
+run             0
+WARNING: No fixes with time integration, atoms won't move
+For more information see https://docs.lammps.org/err0028 (src/verlet.cpp:60)
+Per MPI rank memory allocation (min/avg/max) = 3.94 | 3.94 | 3.94 Mbytes
+   Step        Atoms        PotEng          Pxx            Pyy            Pzz            Pxy      
+         1        2000  -8559.9824     -2410.7682     -1464.8811     -1464.8811     -1.3275025e-11
+Loop time of 1e-06 on 1 procs for 0 steps with 2000 atoms
+
+0.0% CPU use with 1 MPI tasks x 1 OpenMP threads
+
+MPI task timing breakdown:
+Section |  min time  |  avg time  |  max time  |%varavg| %total
+---------------------------------------------------------------
+Pair    | 0          | 0          | 0          |   0.0 |  0.00
+Neigh   | 0          | 0          | 0          |   0.0 |  0.00
+Comm    | 0          | 0          | 0          |   0.0 |  0.00
+Output  | 0          | 0          | 0          |   0.0 |  0.00
+Modify  | 0          | 0          | 0          |   0.0 |  0.00
+Other   |            | 1e-06      |            |       |100.00
+
+Nlocal:           2000 ave        2000 max        2000 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Nghost:           5471 ave        5471 max        5471 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Neighs:         168000 ave      168000 max      168000 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+
+Total # of neighbors = 168000
+Ave neighs/atom = 84
+Neighbor list builds = 0
+Dangerous builds = 0
+
+# Convert pressure (bar) into stress (GPa)
+# Stress = negative pressure tensor
+
+variable        sxx equal -pxx/10000.0
+variable        syy equal -pyy/10000.0
+variable        szz equal -pzz/10000.0
+variable        sxy equal -pxy/10000.0
+
+print "${strain},${sxx},${syy},${szz},${sxy}" append outputs/elastic_normal.csv screen yes
+0.001,0.241076823355997,0.146488111269833,0.146488111269834,1.32750252755757e-15
+
+# ==========================================================
+# PART B: Shear deformation
+# ==========================================================
+
+clear
+OMP_NUM_THREADS environment is not set. Defaulting to 1 thread.
+  using 1 OpenMP thread(s) per MPI task
+Loaded 0 plugins from F:\Users\AYUSH\AppData\Local\LAMMPS 30Sep2026 with GUI\plugins
+
+units           metal
+dimension       3
+boundary        p p p
+atom_style      atomic
+
+variable        a equal 2.86650002734819
+
+lattice         bcc ${a}
+lattice         bcc 2.86650002734819
+Lattice spacing in x,y,z = 2.8665 2.8665 2.8665
+
+region          whole block 0 10 0 10 0 10 units lattice
+
+create_box      1 whole
+Created orthogonal box = (0 0 0) to (28.665 28.665 28.665)
+  1 by 1 by 1 MPI processor grid
+create_atoms    1 box
+Created 2000 atoms
+  using lattice units in orthogonal box = (0 0 0) to (28.665 28.665 28.665)
+  create_atoms CPU = 0.000 seconds
+
+mass            1 55.845
+
+pair_style      eam/alloy
+pair_coeff      * * potentials/Fe_Mishin2006.eam.alloy Fe
+
+neighbor        2.0 bin
+neigh_modify    every 1 delay 0 check yes
+
+velocity        all set 0.0 0.0 0.0
+
+# Convert simulation box to triclinic
+
+change_box      all triclinic
+Changing box ...
+  triclinic box = (0 0 0) to (28.665 28.665 28.665) with tilt (0 0 0)
+
+# Apply engineering shear strain
+
+variable        tilt equal ${strain}*ly
+variable        tilt equal 0.001*ly
+
+change_box      all xy delta ${tilt} remap units box
+change_box      all xy delta 0.0286650002734819 remap units box
+Changing box ...
+  triclinic box = (0 0 0) to (28.665 28.665 28.665) with tilt (0.028665 0 0)
+
+# Relax atomic positions at fixed box
+
+min_style       cg
+
+thermo          100
+thermo_style    custom step atoms pe pxx pyy pzz pxy
+
+minimize        1.0e-12 1.0e-10 1000 10000
+Neighbor list info ...
+  update: every = 1 steps, delay = 0 steps, check = yes
+  max neighbors/atom: 2000, page size: 100000
+  master list distance cutoff = 7.673367
+  ghost atom cutoff = 7.673367
+  binsize = 3.8366835, bins = 8 8 8
+  1 neighbor lists, perpetual/occasional/extra = 1 0 0
+  (1) pair eam/alloy, perpetual
+      attributes: half, newton on
+      pair build: half/bin/atomonly/newton/tri
+      stencil: half/bin/3d/tri
+      bin: standard
+Per MPI rank memory allocation (min/avg/max) = 5.065 | 5.065 | 5.065 Mbytes
+   Step        Atoms        PotEng          Pxx            Pyy            Pzz            Pxy      
+         0        2000  -8559.9918      0.27565722     2.0852         3.3566591     -1140.43      
+         1        2000  -8559.9918      0.27565722     2.0852         3.3566591     -1140.43      
+Loop time of 0.008822 on 1 procs for 1 steps with 2000 atoms
+
+177.1% CPU use with 1 MPI tasks x 1 OpenMP threads
+
+Minimization stats:
+  Stopping criterion = energy tolerance
+  Energy initial, next-to-last, final = 
+     -8559.99175599009  -8559.99175599009  -8559.99175599009
+  Force two-norm initial, final = 1.8860688e-12 6.8649164e-13
+  Force max component initial, final = 1.6360524e-13 4.6514875e-14
+  Final line search alpha, max atom move = 1 4.6514875e-14
+  Iterations, force evaluations = 1 2
+
+MPI task timing breakdown:
+Section |  min time  |  avg time  |  max time  |%varavg| %total
+---------------------------------------------------------------
+Pair    | 0.00853    | 0.00853    | 0.00853    |   0.0 | 96.69
+Neigh   | 0          | 0          | 0          |   0.0 |  0.00
+Comm    | 0.000101   | 0.000101   | 0.000101   |   0.0 |  1.14
+Output  | 0          | 0          | 0          |   0.0 |  0.00
+Modify  | 0          | 0          | 0          |   0.0 |  0.00
+Other   |            | 0.000191   |            |       |  2.17
+
+Nlocal:           2000 ave        2000 max        2000 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Nghost:           5471 ave        5471 max        5471 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Neighs:         168000 ave      168000 max      168000 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+
+Total # of neighbors = 168000
+Ave neighs/atom = 84
+Neighbor list builds = 0
+Dangerous builds = 0
+
+run             0
+WARNING: No fixes with time integration, atoms won't move
+For more information see https://docs.lammps.org/err0028 (src/verlet.cpp:60)
+Per MPI rank memory allocation (min/avg/max) = 3.94 | 3.94 | 3.94 Mbytes
+   Step        Atoms        PotEng          Pxx            Pyy            Pzz            Pxy      
+         1        2000  -8559.9918      0.27565722     2.0852         3.3566591     -1140.43      
+Loop time of 1e-06 on 1 procs for 0 steps with 2000 atoms
+
+0.0% CPU use with 1 MPI tasks x 1 OpenMP threads
+
+MPI task timing breakdown:
+Section |  min time  |  avg time  |  max time  |%varavg| %total
+---------------------------------------------------------------
+Pair    | 0          | 0          | 0          |   0.0 |  0.00
+Neigh   | 0          | 0          | 0          |   0.0 |  0.00
+Comm    | 0          | 0          | 0          |   0.0 |  0.00
+Output  | 0          | 0          | 0          |   0.0 |  0.00
+Modify  | 0          | 0          | 0          |   0.0 |  0.00
+Other   |            | 1e-06      |            |       |100.00
+
+Nlocal:           2000 ave        2000 max        2000 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Nghost:           5471 ave        5471 max        5471 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Neighs:         168000 ave      168000 max      168000 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+
+Total # of neighbors = 168000
+Ave neighs/atom = 84
+Neighbor list builds = 0
+Dangerous builds = 0
+
+# Convert stress into GPa
+
+variable        sxx equal -pxx/10000.0
+variable        syy equal -pyy/10000.0
+variable        szz equal -pzz/10000.0
+variable        sxy equal -pxy/10000.0
+
+print "${strain},${sxx},${syy},${szz},${sxy}" append outputs/elastic_shear.csv screen yes
+0.001,-2.75657217944428e-05,-0.000208519998423578,-0.000335665910945793,0.11404300358029
+
+# Next strain value
+
+next            strain
+
+jump            SELF strain_loop
+
+# ==========================================================
+# PART A: Normal deformation
+# ==========================================================
+
+clear
+OMP_NUM_THREADS environment is not set. Defaulting to 1 thread.
+  using 1 OpenMP thread(s) per MPI task
+Loaded 0 plugins from F:\Users\AYUSH\AppData\Local\LAMMPS 30Sep2026 with GUI\plugins
+
+units           metal
+dimension       3
+boundary        p p p
+atom_style      atomic
+
+variable        a equal 2.86650002734819
+
+lattice         bcc ${a}
+lattice         bcc 2.86650002734819
+Lattice spacing in x,y,z = 2.8665 2.8665 2.8665
+
+region          whole block 0 10 0 10 0 10 units lattice
+
+create_box      1 whole
+Created orthogonal box = (0 0 0) to (28.665 28.665 28.665)
+  1 by 1 by 1 MPI processor grid
+create_atoms    1 box
+Created 2000 atoms
+  using lattice units in orthogonal box = (0 0 0) to (28.665 28.665 28.665)
+  create_atoms CPU = 0.000 seconds
+
+mass            1 55.845
+
+pair_style      eam/alloy
+pair_coeff      * * potentials/Fe_Mishin2006.eam.alloy Fe
+
+neighbor        2.0 bin
+neigh_modify    every 1 delay 0 check yes
+
+velocity        all set 0.0 0.0 0.0
+
+# Apply normal strain along x
+
+variable        scale_x equal 1.0+${strain}
+variable        scale_x equal 1.0+0.002
+
+change_box      all x scale ${scale_x} remap units box
+change_box      all x scale 1.002 remap units box
+Changing box ...
+  orthogonal box = (-0.028665 0 0) to (28.693665 28.665 28.665)
+
+# Relax atomic positions at fixed box
+
+min_style       cg
+
+thermo          100
+thermo_style    custom step atoms pe pxx pyy pzz pxy
+
+minimize        1.0e-12 1.0e-10 1000 10000
+Neighbor list info ...
+  update: every = 1 steps, delay = 0 steps, check = yes
+  max neighbors/atom: 2000, page size: 100000
+  master list distance cutoff = 7.673367
+  ghost atom cutoff = 7.673367
+  binsize = 3.8366835, bins = 8 8 8
+  1 neighbor lists, perpetual/occasional/extra = 1 0 0
+  (1) pair eam/alloy, perpetual
+      attributes: half, newton on
+      pair build: half/bin/atomonly/newton
+      stencil: half/bin/3d
+      bin: standard
+Per MPI rank memory allocation (min/avg/max) = 5.065 | 5.065 | 5.065 Mbytes
+   Step        Atoms        PotEng          Pxx            Pyy            Pzz            Pxy      
+         0        2000  -8559.9293     -4820.8815     -2922.7074     -2922.7074      7.8987487e-12
+         1        2000  -8559.9293     -4820.8815     -2922.7074     -2922.7074     -1.7295471e-11
+Loop time of 0.006619 on 1 procs for 1 steps with 2000 atoms
+
+236.1% CPU use with 1 MPI tasks x 1 OpenMP threads
+
+Minimization stats:
+  Stopping criterion = energy tolerance
+  Energy initial, next-to-last, final = 
+     -8559.92926089901  -8559.92926089901  -8559.92926089901
+  Force two-norm initial, final = 6.6383798e-13 5.7249904e-13
+  Force max component initial, final = 3.3691799e-14 2.1427304e-14
+  Final line search alpha, max atom move = 1 2.1427304e-14
+  Iterations, force evaluations = 1 2
+
+MPI task timing breakdown:
+Section |  min time  |  avg time  |  max time  |%varavg| %total
+---------------------------------------------------------------
+Pair    | 0.006429   | 0.006429   | 0.006429   |   0.0 | 97.13
+Neigh   | 0          | 0          | 0          |   0.0 |  0.00
+Comm    | 5.4e-05    | 5.4e-05    | 5.4e-05    |   0.0 |  0.82
+Output  | 0          | 0          | 0          |   0.0 |  0.00
+Modify  | 0          | 0          | 0          |   0.0 |  0.00
+Other   |            | 0.000136   |            |       |  2.05
+
+Nlocal:           2000 ave        2000 max        2000 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Nghost:           5471 ave        5471 max        5471 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Neighs:         168000 ave      168000 max      168000 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+
+Total # of neighbors = 168000
+Ave neighs/atom = 84
+Neighbor list builds = 0
+Dangerous builds = 0
+
+run             0
+WARNING: No fixes with time integration, atoms won't move
+For more information see https://docs.lammps.org/err0028 (src/verlet.cpp:60)
+Per MPI rank memory allocation (min/avg/max) = 3.94 | 3.94 | 3.94 Mbytes
+   Step        Atoms        PotEng          Pxx            Pyy            Pzz            Pxy      
+         1        2000  -8559.9293     -4820.8815     -2922.7074     -2922.7074     -1.7295471e-11
+Loop time of 1e-06 on 1 procs for 0 steps with 2000 atoms
+
+0.0% CPU use with 1 MPI tasks x 1 OpenMP threads
+
+MPI task timing breakdown:
+Section |  min time  |  avg time  |  max time  |%varavg| %total
+---------------------------------------------------------------
+Pair    | 0          | 0          | 0          |   0.0 |  0.00
+Neigh   | 0          | 0          | 0          |   0.0 |  0.00
+Comm    | 0          | 0          | 0          |   0.0 |  0.00
+Output  | 0          | 0          | 0          |   0.0 |  0.00
+Modify  | 0          | 0          | 0          |   0.0 |  0.00
+Other   |            | 1e-06      |            |       |100.00
+
+Nlocal:           2000 ave        2000 max        2000 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Nghost:           5471 ave        5471 max        5471 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Neighs:         168000 ave      168000 max      168000 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+
+Total # of neighbors = 168000
+Ave neighs/atom = 84
+Neighbor list builds = 0
+Dangerous builds = 0
+
+# Convert pressure (bar) into stress (GPa)
+# Stress = negative pressure tensor
+
+variable        sxx equal -pxx/10000.0
+variable        syy equal -pyy/10000.0
+variable        szz equal -pzz/10000.0
+variable        sxy equal -pxy/10000.0
+
+print "${strain},${sxx},${syy},${szz},${sxy}" append outputs/elastic_normal.csv screen yes
+0.002,0.482088148785818,0.292270735648543,0.292270735648545,1.72954709997493e-15
+
+# ==========================================================
+# PART B: Shear deformation
+# ==========================================================
+
+clear
+OMP_NUM_THREADS environment is not set. Defaulting to 1 thread.
+  using 1 OpenMP thread(s) per MPI task
+Loaded 0 plugins from F:\Users\AYUSH\AppData\Local\LAMMPS 30Sep2026 with GUI\plugins
+
+units           metal
+dimension       3
+boundary        p p p
+atom_style      atomic
+
+variable        a equal 2.86650002734819
+
+lattice         bcc ${a}
+lattice         bcc 2.86650002734819
+Lattice spacing in x,y,z = 2.8665 2.8665 2.8665
+
+region          whole block 0 10 0 10 0 10 units lattice
+
+create_box      1 whole
+Created orthogonal box = (0 0 0) to (28.665 28.665 28.665)
+  1 by 1 by 1 MPI processor grid
+create_atoms    1 box
+Created 2000 atoms
+  using lattice units in orthogonal box = (0 0 0) to (28.665 28.665 28.665)
+  create_atoms CPU = 0.000 seconds
+
+mass            1 55.845
+
+pair_style      eam/alloy
+pair_coeff      * * potentials/Fe_Mishin2006.eam.alloy Fe
+
+neighbor        2.0 bin
+neigh_modify    every 1 delay 0 check yes
+
+velocity        all set 0.0 0.0 0.0
+
+# Convert simulation box to triclinic
+
+change_box      all triclinic
+Changing box ...
+  triclinic box = (0 0 0) to (28.665 28.665 28.665) with tilt (0 0 0)
+
+# Apply engineering shear strain
+
+variable        tilt equal ${strain}*ly
+variable        tilt equal 0.002*ly
+
+change_box      all xy delta ${tilt} remap units box
+change_box      all xy delta 0.0573300005469638 remap units box
+Changing box ...
+  triclinic box = (0 0 0) to (28.665 28.665 28.665) with tilt (0.057330001 0 0)
+
+# Relax atomic positions at fixed box
+
+min_style       cg
+
+thermo          100
+thermo_style    custom step atoms pe pxx pyy pzz pxy
+
+minimize        1.0e-12 1.0e-10 1000 10000
+Neighbor list info ...
+  update: every = 1 steps, delay = 0 steps, check = yes
+  max neighbors/atom: 2000, page size: 100000
+  master list distance cutoff = 7.673367
+  ghost atom cutoff = 7.673367
+  binsize = 3.8366835, bins = 8 8 8
+  1 neighbor lists, perpetual/occasional/extra = 1 0 0
+  (1) pair eam/alloy, perpetual
+      attributes: half, newton on
+      pair build: half/bin/atomonly/newton/tri
+      stencil: half/bin/3d/tri
+      bin: standard
+Per MPI rank memory allocation (min/avg/max) = 5.065 | 5.065 | 5.065 Mbytes
+   Step        Atoms        PotEng          Pxx            Pyy            Pzz            Pxy      
+         0        2000  -8559.9666      1.0842117      8.3224986      13.413671     -2280.8979    
+         1        2000  -8559.9666      1.0842117      8.3224986      13.413671     -2280.8979    
+Loop time of 0.007322 on 1 procs for 1 steps with 2000 atoms
+
+0.0% CPU use with 1 MPI tasks x 1 OpenMP threads
+
+Minimization stats:
+  Stopping criterion = energy tolerance
+  Energy initial, next-to-last, final = 
+     -8559.96660772022  -8559.96660772022  -8559.96660772022
+  Force two-norm initial, final = 1.5414618e-12 6.708986e-13
+  Force max component initial, final = 1.2471968e-13 4.2365417e-14
+  Final line search alpha, max atom move = 1 4.2365417e-14
+  Iterations, force evaluations = 1 2
+
+MPI task timing breakdown:
+Section |  min time  |  avg time  |  max time  |%varavg| %total
+---------------------------------------------------------------
+Pair    | 0.007155   | 0.007155   | 0.007155   |   0.0 | 97.72
+Neigh   | 0          | 0          | 0          |   0.0 |  0.00
+Comm    | 4.9e-05    | 4.9e-05    | 4.9e-05    |   0.0 |  0.67
+Output  | 0          | 0          | 0          |   0.0 |  0.00
+Modify  | 0          | 0          | 0          |   0.0 |  0.00
+Other   |            | 0.000118   |            |       |  1.61
+
+Nlocal:           2000 ave        2000 max        2000 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Nghost:           5471 ave        5471 max        5471 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Neighs:         168000 ave      168000 max      168000 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+
+Total # of neighbors = 168000
+Ave neighs/atom = 84
+Neighbor list builds = 0
+Dangerous builds = 0
+
+run             0
+WARNING: No fixes with time integration, atoms won't move
+For more information see https://docs.lammps.org/err0028 (src/verlet.cpp:60)
+Per MPI rank memory allocation (min/avg/max) = 3.94 | 3.94 | 3.94 Mbytes
+   Step        Atoms        PotEng          Pxx            Pyy            Pzz            Pxy      
+         1        2000  -8559.9666      1.0842117      8.3224986      13.413671     -2280.8979    
+Loop time of 1e-06 on 1 procs for 0 steps with 2000 atoms
+
+0.0% CPU use with 1 MPI tasks x 1 OpenMP threads
+
+MPI task timing breakdown:
+Section |  min time  |  avg time  |  max time  |%varavg| %total
+---------------------------------------------------------------
+Pair    | 0          | 0          | 0          |   0.0 |  0.00
+Neigh   | 0          | 0          | 0          |   0.0 |  0.00
+Comm    | 0          | 0          | 0          |   0.0 |  0.00
+Output  | 0          | 0          | 0          |   0.0 |  0.00
+Modify  | 0          | 0          | 0          |   0.0 |  0.00
+Other   |            | 1e-06      |            |       |100.00
+
+Nlocal:           2000 ave        2000 max        2000 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Nghost:           5471 ave        5471 max        5471 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Neighs:         168000 ave      168000 max      168000 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+
+Total # of neighbors = 168000
+Ave neighs/atom = 84
+Neighbor list builds = 0
+Dangerous builds = 0
+
+# Convert stress into GPa
+
+variable        sxx equal -pxx/10000.0
+variable        syy equal -pyy/10000.0
+variable        szz equal -pzz/10000.0
+variable        sxy equal -pxy/10000.0
+
+print "${strain},${sxx},${syy},${szz},${sxy}" append outputs/elastic_shear.csv screen yes
+0.002,-0.000108421170567304,-0.000832249862330301,-0.00134136708108443,0.228089785682354
+
+# Next strain value
+
+next            strain
+
+jump            SELF strain_loop
+
+# ==========================================================
+# PART A: Normal deformation
+# ==========================================================
+
+clear
+OMP_NUM_THREADS environment is not set. Defaulting to 1 thread.
+  using 1 OpenMP thread(s) per MPI task
+Loaded 0 plugins from F:\Users\AYUSH\AppData\Local\LAMMPS 30Sep2026 with GUI\plugins
+
+units           metal
+dimension       3
+boundary        p p p
+atom_style      atomic
+
+variable        a equal 2.86650002734819
+
+lattice         bcc ${a}
+lattice         bcc 2.86650002734819
+Lattice spacing in x,y,z = 2.8665 2.8665 2.8665
+
+region          whole block 0 10 0 10 0 10 units lattice
+
+create_box      1 whole
+Created orthogonal box = (0 0 0) to (28.665 28.665 28.665)
+  1 by 1 by 1 MPI processor grid
+create_atoms    1 box
+Created 2000 atoms
+  using lattice units in orthogonal box = (0 0 0) to (28.665 28.665 28.665)
+  create_atoms CPU = 0.000 seconds
+
+mass            1 55.845
+
+pair_style      eam/alloy
+pair_coeff      * * potentials/Fe_Mishin2006.eam.alloy Fe
+
+neighbor        2.0 bin
+neigh_modify    every 1 delay 0 check yes
+
+velocity        all set 0.0 0.0 0.0
+
+# Apply normal strain along x
+
+variable        scale_x equal 1.0+${strain}
+variable        scale_x equal 1.0+0.005
+
+change_box      all x scale ${scale_x} remap units box
+change_box      all x scale 1.005 remap units box
+Changing box ...
+  orthogonal box = (-0.071662501 0 0) to (28.736663 28.665 28.665)
+
+# Relax atomic positions at fixed box
+
+min_style       cg
+
+thermo          100
+thermo_style    custom step atoms pe pxx pyy pzz pxy
+
+minimize        1.0e-12 1.0e-10 1000 10000
+Neighbor list info ...
+  update: every = 1 steps, delay = 0 steps, check = yes
+  max neighbors/atom: 2000, page size: 100000
+  master list distance cutoff = 7.673367
+  ghost atom cutoff = 7.673367
+  binsize = 3.8366835, bins = 8 8 8
+  1 neighbor lists, perpetual/occasional/extra = 1 0 0
+  (1) pair eam/alloy, perpetual
+      attributes: half, newton on
+      pair build: half/bin/atomonly/newton
+      stencil: half/bin/3d
+      bin: standard
+Per MPI rank memory allocation (min/avg/max) = 5.065 | 5.065 | 5.065 Mbytes
+   Step        Atoms        PotEng          Pxx            Pyy            Pzz            Pxy      
+         0        2000  -8559.5573     -12047.488     -7253.5876     -7253.5876      3.2512318e-11
+         1        2000  -8559.5573     -12047.488     -7253.5876     -7253.5876      5.780933e-11 
+Loop time of 0.006883 on 1 procs for 1 steps with 2000 atoms
+
+0.0% CPU use with 1 MPI tasks x 1 OpenMP threads
+
+Minimization stats:
+  Stopping criterion = energy tolerance
+  Energy initial, next-to-last, final = 
+     -8559.55726854592  -8559.55726854592  -8559.55726854592
+  Force two-norm initial, final = 8.09837e-13 6.008653e-13
+  Force max component initial, final = 3.4194869e-14 1.951217e-14
+  Final line search alpha, max atom move = 1 1.951217e-14
+  Iterations, force evaluations = 1 2
+
+MPI task timing breakdown:
+Section |  min time  |  avg time  |  max time  |%varavg| %total
+---------------------------------------------------------------
+Pair    | 0.006492   | 0.006492   | 0.006492   |   0.0 | 94.32
+Neigh   | 0          | 0          | 0          |   0.0 |  0.00
+Comm    | 5.4e-05    | 5.4e-05    | 5.4e-05    |   0.0 |  0.78
+Output  | 0          | 0          | 0          |   0.0 |  0.00
+Modify  | 0          | 0          | 0          |   0.0 |  0.00
+Other   |            | 0.000337   |            |       |  4.90
+
+Nlocal:           2000 ave        2000 max        2000 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Nghost:           5471 ave        5471 max        5471 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Neighs:         168000 ave      168000 max      168000 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+
+Total # of neighbors = 168000
+Ave neighs/atom = 84
+Neighbor list builds = 0
+Dangerous builds = 0
+
+run             0
+WARNING: No fixes with time integration, atoms won't move
+For more information see https://docs.lammps.org/err0028 (src/verlet.cpp:60)
+Per MPI rank memory allocation (min/avg/max) = 3.94 | 3.94 | 3.94 Mbytes
+   Step        Atoms        PotEng          Pxx            Pyy            Pzz            Pxy      
+         1        2000  -8559.5573     -12047.488     -7253.5876     -7253.5876      5.780933e-11 
+Loop time of 1e-06 on 1 procs for 0 steps with 2000 atoms
+
+0.0% CPU use with 1 MPI tasks x 1 OpenMP threads
+
+MPI task timing breakdown:
+Section |  min time  |  avg time  |  max time  |%varavg| %total
+---------------------------------------------------------------
+Pair    | 0          | 0          | 0          |   0.0 |  0.00
+Neigh   | 0          | 0          | 0          |   0.0 |  0.00
+Comm    | 0          | 0          | 0          |   0.0 |  0.00
+Output  | 0          | 0          | 0          |   0.0 |  0.00
+Modify  | 0          | 0          | 0          |   0.0 |  0.00
+Other   |            | 1e-06      |            |       |100.00
+
+Nlocal:           2000 ave        2000 max        2000 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Nghost:           5471 ave        5471 max        5471 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Neighs:         168000 ave      168000 max      168000 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+
+Total # of neighbors = 168000
+Ave neighs/atom = 84
+Neighbor list builds = 0
+Dangerous builds = 0
+
+# Convert pressure (bar) into stress (GPa)
+# Stress = negative pressure tensor
+
+variable        sxx equal -pxx/10000.0
+variable        syy equal -pyy/10000.0
+variable        szz equal -pzz/10000.0
+variable        sxy equal -pxy/10000.0
+
+print "${strain},${sxx},${syy},${szz},${sxy}" append outputs/elastic_normal.csv screen yes
+0.005,1.20474877680958,0.725358756224829,0.72535875622482,-5.78093299259212e-15
+
+# ==========================================================
+# PART B: Shear deformation
+# ==========================================================
+
+clear
+OMP_NUM_THREADS environment is not set. Defaulting to 1 thread.
+  using 1 OpenMP thread(s) per MPI task
+Loaded 0 plugins from F:\Users\AYUSH\AppData\Local\LAMMPS 30Sep2026 with GUI\plugins
+
+units           metal
+dimension       3
+boundary        p p p
+atom_style      atomic
+
+variable        a equal 2.86650002734819
+
+lattice         bcc ${a}
+lattice         bcc 2.86650002734819
+Lattice spacing in x,y,z = 2.8665 2.8665 2.8665
+
+region          whole block 0 10 0 10 0 10 units lattice
+
+create_box      1 whole
+Created orthogonal box = (0 0 0) to (28.665 28.665 28.665)
+  1 by 1 by 1 MPI processor grid
+create_atoms    1 box
+Created 2000 atoms
+  using lattice units in orthogonal box = (0 0 0) to (28.665 28.665 28.665)
+  create_atoms CPU = 0.000 seconds
+
+mass            1 55.845
+
+pair_style      eam/alloy
+pair_coeff      * * potentials/Fe_Mishin2006.eam.alloy Fe
+
+neighbor        2.0 bin
+neigh_modify    every 1 delay 0 check yes
+
+velocity        all set 0.0 0.0 0.0
+
+# Convert simulation box to triclinic
+
+change_box      all triclinic
+Changing box ...
+  triclinic box = (0 0 0) to (28.665 28.665 28.665) with tilt (0 0 0)
+
+# Apply engineering shear strain
+
+variable        tilt equal ${strain}*ly
+variable        tilt equal 0.005*ly
+
+change_box      all xy delta ${tilt} remap units box
+change_box      all xy delta 0.143325001367409 remap units box
+Changing box ...
+  triclinic box = (0 0 0) to (28.665 28.665 28.665) with tilt (0.143325 0 0)
+
+# Relax atomic positions at fixed box
+
+min_style       cg
+
+thermo          100
+thermo_style    custom step atoms pe pxx pyy pzz pxy
+
+minimize        1.0e-12 1.0e-10 1000 10000
+Neighbor list info ...
+  update: every = 1 steps, delay = 0 steps, check = yes
+  max neighbors/atom: 2000, page size: 100000
+  master list distance cutoff = 7.673367
+  ghost atom cutoff = 7.673367
+  binsize = 3.8366835, bins = 8 8 8
+  1 neighbor lists, perpetual/occasional/extra = 1 0 0
+  (1) pair eam/alloy, perpetual
+      attributes: half, newton on
+      pair build: half/bin/atomonly/newton/tri
+      stencil: half/bin/3d/tri
+      bin: standard
+Per MPI rank memory allocation (min/avg/max) = 5.065 | 5.065 | 5.065 Mbytes
+   Step        Atoms        PotEng          Pxx            Pyy            Pzz            Pxy      
+         0        2000  -8559.7906      6.9614549      52.209638      84.024098     -5702.9702    
+         1        2000  -8559.7906      6.9614549      52.209638      84.024098     -5702.9702    
+Loop time of 0.007332 on 1 procs for 1 steps with 2000 atoms
+
+213.1% CPU use with 1 MPI tasks x 1 OpenMP threads
+
+Minimization stats:
+  Stopping criterion = energy tolerance
+  Energy initial, next-to-last, final = 
+     -8559.79055659313  -8559.79055659313  -8559.79055659313
+  Force two-norm initial, final = 1.933853e-12 7.6695786e-13
+  Force max component initial, final = 1.4230284e-13 4.3609213e-14
+  Final line search alpha, max atom move = 1 4.3609213e-14
+  Iterations, force evaluations = 1 2
+
+MPI task timing breakdown:
+Section |  min time  |  avg time  |  max time  |%varavg| %total
+---------------------------------------------------------------
+Pair    | 0.007158   | 0.007158   | 0.007158   |   0.0 | 97.63
+Neigh   | 0          | 0          | 0          |   0.0 |  0.00
+Comm    | 5e-05      | 5e-05      | 5e-05      |   0.0 |  0.68
+Output  | 0          | 0          | 0          |   0.0 |  0.00
+Modify  | 0          | 0          | 0          |   0.0 |  0.00
+Other   |            | 0.000124   |            |       |  1.69
+
+Nlocal:           2000 ave        2000 max        2000 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Nghost:           5471 ave        5471 max        5471 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Neighs:         168000 ave      168000 max      168000 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+
+Total # of neighbors = 168000
+Ave neighs/atom = 84
+Neighbor list builds = 0
+Dangerous builds = 0
+
+run             0
+WARNING: No fixes with time integration, atoms won't move
+For more information see https://docs.lammps.org/err0028 (src/verlet.cpp:60)
+Per MPI rank memory allocation (min/avg/max) = 3.94 | 3.94 | 3.94 Mbytes
+   Step        Atoms        PotEng          Pxx            Pyy            Pzz            Pxy      
+         1        2000  -8559.7906      6.9614549      52.209638      84.024098     -5702.9702    
+Loop time of 1e-06 on 1 procs for 0 steps with 2000 atoms
+
+0.0% CPU use with 1 MPI tasks x 1 OpenMP threads
+
+MPI task timing breakdown:
+Section |  min time  |  avg time  |  max time  |%varavg| %total
+---------------------------------------------------------------
+Pair    | 0          | 0          | 0          |   0.0 |  0.00
+Neigh   | 0          | 0          | 0          |   0.0 |  0.00
+Comm    | 0          | 0          | 0          |   0.0 |  0.00
+Output  | 0          | 0          | 0          |   0.0 |  0.00
+Modify  | 0          | 0          | 0          |   0.0 |  0.00
+Other   |            | 1e-06      |            |       |100.00
+
+Nlocal:           2000 ave        2000 max        2000 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Nghost:           5471 ave        5471 max        5471 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Neighs:         168000 ave      168000 max      168000 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+
+Total # of neighbors = 168000
+Ave neighs/atom = 84
+Neighbor list builds = 0
+Dangerous builds = 0
+
+# Convert stress into GPa
+
+variable        sxx equal -pxx/10000.0
+variable        syy equal -pyy/10000.0
+variable        szz equal -pzz/10000.0
+variable        sxy equal -pxy/10000.0
+
+print "${strain},${sxx},${syy},${szz},${sxy}" append outputs/elastic_shear.csv screen yes
+0.005,-0.000696145485402854,-0.00522096377892873,-0.00840240982733751,0.570297017984496
+
+# Next strain value
+
+next            strain
+
+jump            SELF strain_loop
+
+# ==========================================================
+# PART A: Normal deformation
+# ==========================================================
+
+clear
+OMP_NUM_THREADS environment is not set. Defaulting to 1 thread.
+  using 1 OpenMP thread(s) per MPI task
+Loaded 0 plugins from F:\Users\AYUSH\AppData\Local\LAMMPS 30Sep2026 with GUI\plugins
+
+units           metal
+dimension       3
+boundary        p p p
+atom_style      atomic
+
+variable        a equal 2.86650002734819
+
+lattice         bcc ${a}
+lattice         bcc 2.86650002734819
+Lattice spacing in x,y,z = 2.8665 2.8665 2.8665
+
+region          whole block 0 10 0 10 0 10 units lattice
+
+create_box      1 whole
+Created orthogonal box = (0 0 0) to (28.665 28.665 28.665)
+  1 by 1 by 1 MPI processor grid
+create_atoms    1 box
+Created 2000 atoms
+  using lattice units in orthogonal box = (0 0 0) to (28.665 28.665 28.665)
+  create_atoms CPU = 0.000 seconds
+
+mass            1 55.845
+
+pair_style      eam/alloy
+pair_coeff      * * potentials/Fe_Mishin2006.eam.alloy Fe
+
+neighbor        2.0 bin
+neigh_modify    every 1 delay 0 check yes
+
+velocity        all set 0.0 0.0 0.0
+
+# Apply normal strain along x
+
+variable        scale_x equal 1.0+${strain}
+variable        scale_x equal 1.0+0.010
+
+change_box      all x scale ${scale_x} remap units box
+change_box      all x scale 1.01 remap units box
+Changing box ...
+  orthogonal box = (-0.143325 0 0) to (28.808325 28.665 28.665)
+
+# Relax atomic positions at fixed box
+
+min_style       cg
+
+thermo          100
+thermo_style    custom step atoms pe pxx pyy pzz pxy
+
+minimize        1.0e-12 1.0e-10 1000 10000
+Neighbor list info ...
+  update: every = 1 steps, delay = 0 steps, check = yes
+  max neighbors/atom: 2000, page size: 100000
+  master list distance cutoff = 7.673367
+  ghost atom cutoff = 7.673367
+  binsize = 3.8366835, bins = 8 8 8
+  1 neighbor lists, perpetual/occasional/extra = 1 0 0
+  (1) pair eam/alloy, perpetual
+      attributes: half, newton on
+      pair build: half/bin/atomonly/newton
+      stencil: half/bin/3d
+      bin: standard
+Per MPI rank memory allocation (min/avg/max) = 5.065 | 5.065 | 5.065 Mbytes
+   Step        Atoms        PotEng          Pxx            Pyy            Pzz            Pxy      
+         0        2000  -8558.2293     -24083.411     -14333.261     -14333.261     -2.9189413e-11
+         1        2000  -8558.2293     -24083.411     -14333.261     -14333.261     -2.7456554e-11
+Loop time of 0.00746 on 1 procs for 1 steps with 2000 atoms
+
+0.0% CPU use with 1 MPI tasks x 1 OpenMP threads
+
+Minimization stats:
+  Stopping criterion = energy tolerance
+  Energy initial, next-to-last, final = 
+     -8558.22931921819  -8558.22931921819  -8558.22931921819
+  Force two-norm initial, final = 7.4542302e-13 5.1092573e-13
+  Force max component initial, final = 4.7028353e-14 1.8866853e-14
+  Final line search alpha, max atom move = 1 1.8866853e-14
+  Iterations, force evaluations = 1 2
+
+MPI task timing breakdown:
+Section |  min time  |  avg time  |  max time  |%varavg| %total
+---------------------------------------------------------------
+Pair    | 0.007153   | 0.007153   | 0.007153   |   0.0 | 95.88
+Neigh   | 0          | 0          | 0          |   0.0 |  0.00
+Comm    | 5.7e-05    | 5.7e-05    | 5.7e-05    |   0.0 |  0.76
+Output  | 0          | 0          | 0          |   0.0 |  0.00
+Modify  | 0          | 0          | 0          |   0.0 |  0.00
+Other   |            | 0.00025    |            |       |  3.35
+
+Nlocal:           2000 ave        2000 max        2000 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Nghost:           5471 ave        5471 max        5471 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Neighs:         168000 ave      168000 max      168000 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+
+Total # of neighbors = 168000
+Ave neighs/atom = 84
+Neighbor list builds = 0
+Dangerous builds = 0
+
+run             0
+WARNING: No fixes with time integration, atoms won't move
+For more information see https://docs.lammps.org/err0028 (src/verlet.cpp:60)
+Per MPI rank memory allocation (min/avg/max) = 3.94 | 3.94 | 3.94 Mbytes
+   Step        Atoms        PotEng          Pxx            Pyy            Pzz            Pxy      
+         1        2000  -8558.2293     -24083.411     -14333.261     -14333.261     -1.9215195e-11
+Loop time of 2e-06 on 1 procs for 0 steps with 2000 atoms
+
+0.0% CPU use with 1 MPI tasks x 1 OpenMP threads
+
+MPI task timing breakdown:
+Section |  min time  |  avg time  |  max time  |%varavg| %total
+---------------------------------------------------------------
+Pair    | 0          | 0          | 0          |   0.0 |  0.00
+Neigh   | 0          | 0          | 0          |   0.0 |  0.00
+Comm    | 0          | 0          | 0          |   0.0 |  0.00
+Output  | 0          | 0          | 0          |   0.0 |  0.00
+Modify  | 0          | 0          | 0          |   0.0 |  0.00
+Other   |            | 2e-06      |            |       |100.00
+
+Nlocal:           2000 ave        2000 max        2000 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Nghost:           5471 ave        5471 max        5471 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Neighs:         168000 ave      168000 max      168000 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+
+Total # of neighbors = 168000
+Ave neighs/atom = 84
+Neighbor list builds = 0
+Dangerous builds = 0
+
+# Convert pressure (bar) into stress (GPa)
+# Stress = negative pressure tensor
+
+variable        sxx equal -pxx/10000.0
+variable        syy equal -pyy/10000.0
+variable        szz equal -pzz/10000.0
+variable        sxy equal -pxy/10000.0
+
+print "${strain},${sxx},${syy},${szz},${sxy}" append outputs/elastic_normal.csv screen yes
+0.010,2.40834114790052,1.43332605202358,1.43332605202358,1.92151951683429e-15
+
+# ==========================================================
+# PART B: Shear deformation
+# ==========================================================
+
+clear
+OMP_NUM_THREADS environment is not set. Defaulting to 1 thread.
+  using 1 OpenMP thread(s) per MPI task
+Loaded 0 plugins from F:\Users\AYUSH\AppData\Local\LAMMPS 30Sep2026 with GUI\plugins
+
+units           metal
+dimension       3
+boundary        p p p
+atom_style      atomic
+
+variable        a equal 2.86650002734819
+
+lattice         bcc ${a}
+lattice         bcc 2.86650002734819
+Lattice spacing in x,y,z = 2.8665 2.8665 2.8665
+
+region          whole block 0 10 0 10 0 10 units lattice
+
+create_box      1 whole
+Created orthogonal box = (0 0 0) to (28.665 28.665 28.665)
+  1 by 1 by 1 MPI processor grid
+create_atoms    1 box
+Created 2000 atoms
+  using lattice units in orthogonal box = (0 0 0) to (28.665 28.665 28.665)
+  create_atoms CPU = 0.001 seconds
+
+mass            1 55.845
+
+pair_style      eam/alloy
+pair_coeff      * * potentials/Fe_Mishin2006.eam.alloy Fe
+
+neighbor        2.0 bin
+neigh_modify    every 1 delay 0 check yes
+
+velocity        all set 0.0 0.0 0.0
+
+# Convert simulation box to triclinic
+
+change_box      all triclinic
+Changing box ...
+  triclinic box = (0 0 0) to (28.665 28.665 28.665) with tilt (0 0 0)
+
+# Apply engineering shear strain
+
+variable        tilt equal ${strain}*ly
+variable        tilt equal 0.010*ly
+
+change_box      all xy delta ${tilt} remap units box
+change_box      all xy delta 0.286650002734819 remap units box
+Changing box ...
+  triclinic box = (0 0 0) to (28.665 28.665 28.665) with tilt (0.28665 0 0)
+
+# Relax atomic positions at fixed box
+
+min_style       cg
+
+thermo          100
+thermo_style    custom step atoms pe pxx pyy pzz pxy
+
+minimize        1.0e-12 1.0e-10 1000 10000
+Neighbor list info ...
+  update: every = 1 steps, delay = 0 steps, check = yes
+  max neighbors/atom: 2000, page size: 100000
+  master list distance cutoff = 7.673367
+  ghost atom cutoff = 7.673367
+  binsize = 3.8366835, bins = 8 8 8
+  1 neighbor lists, perpetual/occasional/extra = 1 0 0
+  (1) pair eam/alloy, perpetual
+      attributes: half, newton on
+      pair build: half/bin/atomonly/newton/tri
+      stencil: half/bin/3d/tri
+      bin: standard
+Per MPI rank memory allocation (min/avg/max) = 5.065 | 5.065 | 5.065 Mbytes
+   Step        Atoms        PotEng          Pxx            Pyy            Pzz            Pxy      
+         0        2000  -8559.1616      28.115562      209.2227       336.49236     -11411.084    
+         1        2000  -8559.1616      28.115562      209.2227       336.49236     -11411.084    
+Loop time of 0.008139 on 1 procs for 1 steps with 2000 atoms
+
+192.0% CPU use with 1 MPI tasks x 1 OpenMP threads
+
+Minimization stats:
+  Stopping criterion = energy tolerance
+  Energy initial, next-to-last, final = 
+     -8559.16162119805  -8559.16162119805  -8559.16162119805
+  Force two-norm initial, final = 1.8673714e-12 7.4693279e-13
+  Force max component initial, final = 1.5118982e-13 5.4321131e-14
+  Final line search alpha, max atom move = 1 5.4321131e-14
+  Iterations, force evaluations = 1 2
+
+MPI task timing breakdown:
+Section |  min time  |  avg time  |  max time  |%varavg| %total
+---------------------------------------------------------------
+Pair    | 0.007861   | 0.007861   | 0.007861   |   0.0 | 96.58
+Neigh   | 0          | 0          | 0          |   0.0 |  0.00
+Comm    | 6.6e-05    | 6.6e-05    | 6.6e-05    |   0.0 |  0.81
+Output  | 0          | 0          | 0          |   0.0 |  0.00
+Modify  | 0          | 0          | 0          |   0.0 |  0.00
+Other   |            | 0.000212   |            |       |  2.60
+
+Nlocal:           2000 ave        2000 max        2000 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Nghost:           5471 ave        5471 max        5471 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Neighs:         168000 ave      168000 max      168000 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+
+Total # of neighbors = 168000
+Ave neighs/atom = 84
+Neighbor list builds = 0
+Dangerous builds = 0
+
+run             0
+WARNING: No fixes with time integration, atoms won't move
+For more information see https://docs.lammps.org/err0028 (src/verlet.cpp:60)
+Per MPI rank memory allocation (min/avg/max) = 3.94 | 3.94 | 3.94 Mbytes
+   Step        Atoms        PotEng          Pxx            Pyy            Pzz            Pxy      
+         1        2000  -8559.1616      28.115562      209.2227       336.49236     -11411.084    
+Loop time of 2.3e-05 on 1 procs for 0 steps with 2000 atoms
+
+0.0% CPU use with 1 MPI tasks x 1 OpenMP threads
+
+MPI task timing breakdown:
+Section |  min time  |  avg time  |  max time  |%varavg| %total
+---------------------------------------------------------------
+Pair    | 0          | 0          | 0          |   0.0 |  0.00
+Neigh   | 0          | 0          | 0          |   0.0 |  0.00
+Comm    | 0          | 0          | 0          |   0.0 |  0.00
+Output  | 0          | 0          | 0          |   0.0 |  0.00
+Modify  | 0          | 0          | 0          |   0.0 |  0.00
+Other   |            | 2.3e-05    |            |       |100.00
+
+Nlocal:           2000 ave        2000 max        2000 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Nghost:           5471 ave        5471 max        5471 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Neighs:         168000 ave      168000 max      168000 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+
+Total # of neighbors = 168000
+Ave neighs/atom = 84
+Neighbor list builds = 0
+Dangerous builds = 0
+
+# Convert stress into GPa
+
+variable        sxx equal -pxx/10000.0
+variable        syy equal -pyy/10000.0
+variable        szz equal -pzz/10000.0
+variable        sxy equal -pxy/10000.0
+
+print "${strain},${sxx},${syy},${szz},${sxy}" append outputs/elastic_shear.csv screen yes
+0.010,-0.00281155622393919,-0.0209222696317857,-0.0336492364556817,1.14110840320983
+
+# Next strain value
+
+next            strain
+
+jump            SELF strain_loop
+
+print           "Experiment 05 completed"
+Experiment 05 completed
+Total wall time: 0:00:01

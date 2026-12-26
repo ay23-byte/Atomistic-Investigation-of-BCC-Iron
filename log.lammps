@@ -1,0 +1,38 @@
+LAMMPS (30 Sep 2026 - Update 2)
+  using 8 OpenMP thread(s) per MPI task
+Loaded 0 plugins from F:\Users\AYUSH\AppData\Local\LAMMPS 30Sep2026 with GUI\plugins
+# ==========================================================
+# EXPERIMENT 08
+# Self-Interstitial Formation Energy of BCC Iron
+# Six configurations and finite-size convergence
+# ==========================================================
+
+variable n index 6 8 10 12 16
+
+print "size,configuration,Nperfect,Ndefect,Eperfect,Eunrelaxed,Erelaxed,Ef_unrelaxed,Ef_relaxed,Erelax,Fmax" file outputs/08_interstitial_results.csv screen no
+
+label size_loop
+
+variable config index tetrahedral octahedral dumbbell100 dumbbell110 dumbbell111 crowdion111
+
+label config_loop
+
+clear
+  using 8 OpenMP thread(s) per MPI task
+Loaded 0 plugins from F:\Users\AYUSH\AppData\Local\LAMMPS 30Sep2026 with GUI\plugins
+
+# ----------------------------------------------------------
+# 1. Initialization
+# ----------------------------------------------------------
+
+units           metal
+dimension       3
+boundary        p p p
+atom_style      atomic
+atom_modify     map array
+
+variable a equal 2.865695
+
+log outputs/08_${config}_${n}.log
+log outputs/08_tetrahedral_${n}.log
+log outputs/08_tetrahedral_6.log

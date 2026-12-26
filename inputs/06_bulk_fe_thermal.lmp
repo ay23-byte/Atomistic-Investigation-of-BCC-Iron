@@ -1,0 +1,172 @@
+
+# ==========================================================
+# Experiment 06
+# Temperature-dependent properties of bulk BCC iron
+# NPT molecular dynamics
+# ==========================================================
+
+clear
+
+variable T index 100 200 300 400 500 600 700 800 900 1000
+
+label temperature_loop
+
+clear
+
+# ----------------------------------------------------------
+# Simulation settings
+# ----------------------------------------------------------
+
+units           metal
+dimension       3
+boundary        p p p
+atom_style      atomic
+
+variable        a equal 2.8665
+variable        n equal 10
+
+# ----------------------------------------------------------
+# Construct BCC iron
+# ----------------------------------------------------------
+
+lattice         bcc ${a}
+
+region          whole block 0 ${n} 0 ${n} 0 ${n}  units lattice
+
+create_box      1 whole
+create_atoms    1 box
+
+mass            1 55.845
+
+# ----------------------------------------------------------
+# Interatomic potential
+# ----------------------------------------------------------
+
+pair_style      eam/alloy
+pair_coeff      * * potentials/Fe_Mishin2006.eam.alloy Fe
+
+neighbor        2.0 bin
+neigh_modify    every 1 delay 0 check yes
+
+# ----------------------------------------------------------
+# Initial energy minimization
+# ----------------------------------------------------------
+
+min_style       cg
+
+minimize        1.0e-10 1.0e-10 1000 10000
+
+reset_timestep  0
+
+# ----------------------------------------------------------
+# Initialize thermal velocities
+# ----------------------------------------------------------
+
+variable        seed equal 12345+${T}
+
+velocity        all create ${T} ${seed} mom yes rot no dist gaussian
+
+timestep        0.001
+
+# ----------------------------------------------------------
+# Physical quantities
+# ----------------------------------------------------------
+
+variable        N equal count(all)
+
+variable        temperature equal temp
+variable        pressure equal press
+variable        volume equal vol
+variable        rho equal density
+
+variable        Ecoh equal pe/count(all)
+variable        Ekin equal ke/count(all)
+variable        Etot equal etotal/count(all)
+
+variable        lat equal (vol/${n}^3)^(1.0/3.0)
+
+thermo          1000
+
+thermo_style    custom step temp press pe ke etotal vol density lx ly lz v_lat
+
+# ----------------------------------------------------------
+# NPT equilibration
+# ----------------------------------------------------------
+
+print "========================================"
+print "Equilibration at ${T} K"
+print "========================================"
+
+fix             ensemble all npt temp ${T} ${T} 0.1 iso 0.0 0.0 1.0
+
+run             30000
+
+# ----------------------------------------------------------
+# Production stage
+# ----------------------------------------------------------
+
+print "========================================"
+print "Production at ${T} K"
+print "========================================"
+
+# Sample instantaneous thermodynamic quantities
+# every 100 steps = 0.1 ps
+
+fix             samples all ave/time 100 1 100 v_temperature v_pressure v_volume v_rho v_lat v_Ecoh v_Ekin v_Etot file outputs/thermal_${T}K.dat
+
+# ----------------------------------------------------------
+# Radial distribution function
+# ----------------------------------------------------------
+
+comm_modify     cutoff 10.0
+
+compute         rdf all rdf 400 cutoff 8.0
+
+fix             rdfavg all ave/time 100 500 50000 c_rdf[*] file outputs/rdf_${T}K.dat mode vector
+
+# ----------------------------------------------------------
+# Atomic trajectory for OVITO
+# ----------------------------------------------------------
+
+dump            trajectory all custom 1000 outputs/thermal_${T}K.lammpstrj id type x y z vx vy vz
+
+dump_modify     trajectory sort id
+
+# ----------------------------------------------------------
+# Production simulation: 50 ps
+# ----------------------------------------------------------
+
+run             50000
+
+# ----------------------------------------------------------
+# Save final structure
+# ----------------------------------------------------------
+
+write_data      outputs/fe_${T}K_final.data
+
+write_dump      all custom outputs/fe_${T}K_final.dump id type x y z modify sort id
+
+# ----------------------------------------------------------
+# Clean up
+# ----------------------------------------------------------
+
+unfix           samples
+unfix           rdfavg
+unfix           ensemble
+
+uncompute       rdf
+
+undump          trajectory
+
+print "Simulation at ${T} K completed"
+
+# ----------------------------------------------------------
+# Next temperature
+# ----------------------------------------------------------
+
+next            T
+
+jump            SELF temperature_loop
+
+print "Experiment 06 completed"
+

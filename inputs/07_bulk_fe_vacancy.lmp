@@ -1,0 +1,151 @@
+# ==========================================================
+# EXPERIMENT 07
+# Vacancy Formation Energy of BCC Iron
+# Finite-Size Convergence Study
+# ==========================================================
+
+variable n index 4 6 8 10 12 16
+
+print "size,Nperfect,Ndefect,Eperfect,Eunrelaxed,Erelaxed,Ev_unrelaxed,Ev_relaxed,Erelax,concentration" file outputs/07_vacancy_results.csv screen no
+
+label vacancy_loop
+
+clear
+
+# ----------------------------------------------------------
+# 1. Simulation initialization
+# ----------------------------------------------------------
+
+units           metal
+dimension       3
+boundary        p p p
+atom_style      atomic
+atom_modify     map array
+
+variable a equal 2.865695
+
+log outputs/07_vacancy_${n}.log
+
+# ----------------------------------------------------------
+# 2. Construct perfect BCC crystal
+# ----------------------------------------------------------
+
+lattice         bcc ${a}
+
+region          box block 0 ${n} 0 ${n} 0 ${n} units lattice
+
+create_box      1 box
+create_atoms    1 box
+
+mass            1 55.845
+
+# ----------------------------------------------------------
+# 3. Interatomic potential
+# ----------------------------------------------------------
+
+pair_style      eam/alloy
+pair_coeff      * * potentials/Fe_Mishin2006.eam.alloy Fe
+
+neighbor        2.0 bin
+neigh_modify    delay 0 every 1 check yes
+
+# ----------------------------------------------------------
+# 4. Thermodynamic output
+# ----------------------------------------------------------
+
+thermo          100
+
+thermo_style    custom step atoms pe press vol fmax
+
+thermo_modify   norm no
+
+# ----------------------------------------------------------
+# 5. Minimize perfect crystal
+# ----------------------------------------------------------
+
+min_style       cg
+
+minimize        1.0e-12 1.0e-10 10000 100000
+
+variable N0 equal $(count(all))
+variable E0 equal $(pe)
+
+write_dump all custom outputs/07_perfect_${n}.dump id type x y z modify sort id
+
+# ----------------------------------------------------------
+# 6. Create a single vacancy
+# ----------------------------------------------------------
+
+variable center equal v_n*v_a/2.0
+
+region vacancy sphere ${center} ${center} ${center} 0.2 units box
+
+group remove region vacancy
+
+variable Nremove equal count(remove)
+
+if "${Nremove} != 1" then "print ERROR_VACANCY_SELECTION" "quit"
+
+delete_atoms group remove
+
+variable N1 equal $(count(all))
+
+# ----------------------------------------------------------
+# 7. Calculate unrelaxed defective energy
+# ----------------------------------------------------------
+
+run 0
+
+variable Eu equal $(pe)
+
+# ----------------------------------------------------------
+# 8. Relax atoms surrounding vacancy
+# ----------------------------------------------------------
+
+min_style       cg
+
+minimize        1.0e-12 1.0e-10 10000 100000
+
+variable Er equal $(pe)
+
+# ----------------------------------------------------------
+# 9. Vacancy formation energy
+# ----------------------------------------------------------
+
+variable Evu equal v_Eu-(v_N1/v_N0)*v_E0
+
+variable Evr equal v_Er-(v_N1/v_N0)*v_E0
+
+variable Erelax equal v_Eu-v_Er
+
+variable concentration equal 100.0/v_N0
+
+# ----------------------------------------------------------
+# 10. Save results
+# ----------------------------------------------------------
+
+print "${n},${N0},${N1},${E0},${Eu},${Er},${Evu},${Evr},${Erelax},${concentration}" append outputs/07_vacancy_results.csv screen no
+
+print "----------------------------------------"
+print "Supercell size = ${n}"
+print "Perfect atoms = ${N0}"
+print "Defective atoms = ${N1}"
+print "Unrelaxed vacancy energy = ${Evu} eV"
+print "Relaxed vacancy energy = ${Evr} eV"
+print "Relaxation energy = ${Erelax} eV"
+print "Vacancy concentration = ${concentration} percent"
+print "----------------------------------------"
+
+write_dump all custom outputs/07_vacancy_${n}.dump id type x y z modify sort id
+
+write_data outputs/07_vacancy_${n}.data
+
+# ----------------------------------------------------------
+# 11. Next supercell
+# ----------------------------------------------------------
+
+next n
+
+jump SELF vacancy_loop
+
+print "Experiment 07 completed."
