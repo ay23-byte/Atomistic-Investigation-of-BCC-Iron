@@ -7,8 +7,8 @@ import matplotlib.pyplot as plt
 # Experiment 06: Thermal analysis of BCC iron
 ROOT = Path(__file__).resolve().parents[1]
 OUTPUTS = ROOT / 'outputs'
-FIGURES = ROOT / 'figures'
-FIGURES.mkdir(exist_ok=True)
+FIGURES = ROOT / "figures" / "06_thermal"
+FIGURES.mkdir(parents=True, exist_ok=True)
 TEMPERATURES = np.arange(100, 1001, 100)
 COLUMNS = ['step', 'temperature', 'pressure', 'volume', 'density',
            'lattice', 'potential_energy', 'kinetic_energy', 'total_energy']

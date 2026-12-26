@@ -3,9 +3,9 @@ from pathlib import Path
 import numpy as np
 import matplotlib.pyplot as plt
 
-ROOT = Path(r"F:\Fe_Nanoparticle_Research")
+ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = ROOT / "outputs"
-FIGURES = ROOT / "figures"
+FIGURES = ROOT / "figures" / "08_interstitial"
 
 FIGURES.mkdir(parents=True, exist_ok=True)
 

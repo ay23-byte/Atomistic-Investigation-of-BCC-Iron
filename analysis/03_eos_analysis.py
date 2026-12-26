@@ -9,6 +9,8 @@ from pathlib import Path
 # Load simulation data
 
 root = Path(__file__).resolve().parents[1]
+figure_dir = root / "figures" / "03_equation_of_state"
+figure_dir.mkdir(parents=True, exist_ok=True)
 
 df = pd.read_csv(root / "outputs/fe_eos.csv")
 
@@ -104,12 +106,12 @@ ax.grid(alpha=0.2)
 fig.tight_layout()
 
 fig.savefig(
-    root / "figures/fe_energy_vs_lattice.png",
+    figure_dir / "fe_energy_vs_lattice.png",
     dpi=300
 )
 
 fig.savefig(
-    root / "figures/fe_energy_vs_lattice.pdf"
+    figure_dir / "fe_energy_vs_lattice.pdf"
 )
 
 plt.show()
@@ -132,7 +134,7 @@ ax.grid(alpha=0.2)
 fig.tight_layout()
 
 fig.savefig(
-    root / "figures/fe_pressure_vs_lattice.png",
+    figure_dir / "fe_pressure_vs_lattice.png",
     dpi=300
 )
 

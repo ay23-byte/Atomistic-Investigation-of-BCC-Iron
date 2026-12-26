@@ -8,6 +8,8 @@ from pathlib import Path
 # Project directory
 
 root = Path(__file__).resolve().parents[1]
+figure_dir = root / "figures" / "03_equation_of_state"
+figure_dir.mkdir(parents=True, exist_ok=True)
 
 # Unit conversion constants
 
@@ -162,12 +164,12 @@ ax.grid(alpha=0.25)
 fig.tight_layout()
 
 fig.savefig(
-    root / "figures/bulk_modulus_independent.png",
+    figure_dir / "bulk_modulus_independent.png",
     dpi=300
 )
 
 fig.savefig(
-    root / "figures/bulk_modulus_independent.pdf"
+    figure_dir / "bulk_modulus_independent.pdf"
 )
 
 plt.show()
@@ -194,7 +196,7 @@ ax.grid(alpha=0.25)
 fig.tight_layout()
 
 fig.savefig(
-    root / "figures/bulk_modulus_method_error.png",
+    figure_dir / "bulk_modulus_method_error.png",
     dpi=300
 )
 

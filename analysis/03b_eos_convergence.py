@@ -7,6 +7,8 @@ from scipy.optimize import curve_fit
 from pathlib import Path
 
 root = Path(__file__).resolve().parents[1]
+figure_dir = root / "figures" / "03_equation_of_state"
+figure_dir.mkdir(parents=True, exist_ok=True)
 
 df = pd.read_csv(root / "outputs/fe_eos.csv")
 
@@ -110,7 +112,7 @@ ax.grid(alpha=0.25)
 fig.tight_layout()
 
 fig.savefig(
-    root / "figures/bulk_modulus_convergence.png",
+    figure_dir / "bulk_modulus_convergence.png",
     dpi=300
 )
 
@@ -142,7 +144,7 @@ ax.grid(alpha=0.25)
 fig.tight_layout()
 
 fig.savefig(
-    root / "figures/lattice_convergence.png",
+    figure_dir / "lattice_convergence.png",
     dpi=300
 )
 

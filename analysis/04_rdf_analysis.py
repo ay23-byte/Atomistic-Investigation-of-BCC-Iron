@@ -14,9 +14,9 @@ from scipy.signal import find_peaks
 ROOT = Path(__file__).resolve().parents[1]
 
 OUTPUTS = ROOT / "outputs"
-FIGURES = ROOT / "figures"
+FIGURES = ROOT / "figures" / "04_structure"
 
-FIGURES.mkdir(exist_ok=True)
+FIGURES.mkdir(parents=True, exist_ok=True)
 
 RDF_FILE = OUTPUTS / "bulk_fe_rdf.dat"
 

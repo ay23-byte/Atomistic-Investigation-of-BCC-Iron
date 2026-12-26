@@ -12,9 +12,9 @@ import matplotlib.pyplot as plt
 ROOT = Path(__file__).resolve().parents[1]
 
 OUTPUTS = ROOT / "outputs"
-FIGURES = ROOT / "figures"
+FIGURES = ROOT / "figures" / "05_elasticity"
 
-FIGURES.mkdir(exist_ok=True)
+FIGURES.mkdir(parents=True, exist_ok=True)
 
 B_REFERENCE = 178.265  # GPa
 

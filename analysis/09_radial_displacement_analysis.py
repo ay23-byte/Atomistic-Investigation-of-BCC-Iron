@@ -8,7 +8,7 @@ import matplotlib.pyplot as plt
 # EXPERIMENT 09: RADIAL DISPLACEMENT FIELD ANALYSIS
 # ==========================================================
 
-ROOT = Path(r"F:\Fe_Nanoparticle_Research")
+ROOT = Path(__file__).resolve().parents[1]
 INPUT = ROOT / "outputs"
 OUTPUT = INPUT / "09_radial_analysis"
 OUTPUT.mkdir(parents=True, exist_ok=True)

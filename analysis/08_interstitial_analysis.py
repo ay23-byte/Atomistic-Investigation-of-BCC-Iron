@@ -12,9 +12,9 @@ import matplotlib.pyplot as plt
 ROOT = Path(__file__).resolve().parents[1]
 
 OUTPUT = ROOT / "outputs"
-FIGURES = ROOT / "figures"
+FIGURES = ROOT / "figures" / "08_interstitial"
 
-FIGURES.mkdir(exist_ok=True)
+FIGURES.mkdir(parents=True, exist_ok=True)
 
 # ----------------------------------------------------------
 # 1. Load results
