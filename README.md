@@ -37,7 +37,7 @@ The BCC simulation workflow builds a periodic crystal, minimizes its energy, eva
 
 ### Thermal response
 
-NPT simulations of a 2,000-atom periodic cell cover 100–1000 K in 100 K steps, using a 1 fs timestep, 30 ps equilibration and 50 ps production. The analysis reports temperature, pressure, lattice parameter, volume, density, energy and estimated thermal expansion. Block-based standard errors are preliminary; block-size and run-length sensitivity still need validation. Temperature-dependent RDF is **pending**: the original RDF outputs contain headers but no valid blocks.
+NPT simulations of a 2,000-atom periodic cell cover 100–1000 K in 100 K steps, using a 1 fs timestep, 30 ps equilibration and 50 ps production. The analysis reports temperature, pressure, lattice parameter, volume, density, energy and estimated thermal expansion. Block-based standard errors are preliminary; block-size and run-length sensitivity still need validation. Temperature-dependent RDF is **pending**: the original RDF outputs contain headers but no valid blocks. The input sampling cadence has been corrected, but a fresh LAMMPS run is required. The [baseline validation report](outputs/06_validation/validation_summary.json) checks all ten saved time series, with seven of 80 property series flagged for block-SEM sensitivity.
 
 | Lattice parameter versus temperature | Linear thermal expansion |
 | --- | --- |
