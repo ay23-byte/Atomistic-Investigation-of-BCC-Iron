@@ -1,0 +1,14 @@
+{
+  "thermodynamic_temperatures_valid": 10,
+  "thermodynamic_errors": [],
+  "property_series_checked": 80,
+  "series_flagged": 7,
+  "flag_counts": {
+    "LOW_ESS": 0,
+    "HALF_SHIFT": 0,
+    "BLOCK_SEM_SENSITIVE": 7
+  },
+  "rdf_temperatures_valid": 0,
+  "independent_replication": "NOT ASSESSED",
+  "status": "INCOMPLETE"
+}
