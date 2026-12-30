@@ -122,7 +122,8 @@ comm_modify     cutoff 10.0
 
 compute         rdf all rdf 400 cutoff 8.0
 
-fix             rdfavg all ave/time 100 500 50000 c_rdf[*] file outputs/rdf_${T}K.dat mode vector
+# Five non-overlapping 10 ps blocks spanning production steps 30000–80000.
+fix             rdfavg all ave/time 100 100 10000 c_rdf[*] file outputs/rdf_${T}K.dat mode vector
 
 # ----------------------------------------------------------
 # Atomic trajectory for OVITO
