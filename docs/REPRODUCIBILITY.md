@@ -49,9 +49,22 @@ python analysis/11_atomic_strain_analysis.py --input outputs --output outputs/11
 
 On Linux/macOS use `MPLBACKEND=Agg` for noninteractive plotting if needed. On PowerShell set `$env:MPLBACKEND = "Agg"`. The crowdion histogram analysis consumes the existing histogram text file; its original export procedure is not documented. The strain analysis imports LAMMPS dumps with OVITO and fits local deformation gradients with NumPy.
 
-## Known validation gap: thermal RDF
+## Experiment 06 validation
 
-The original temperature-dependent RDF outputs contain only the LAMMPS output header. The current thermal analysis expects five blocks at steps 40000, 50000, 60000, 70000 and 80000, whereas the current LAMMPS input requests a 50000-step averaging interval. Reconcile these settings and verify precisely five complete blocks before accepting a temperature-dependent RDF. The script can still report valid thermodynamic data when RDF files are absent. No simulation physics or RDF sampling parameters were changed as part of the cleanup.
+The original temperature-dependent RDF outputs contained only headers. The input now requests five non-overlapping 10 ps blocks (100 samples per block, every 100 steps), at steps 40000–80000 inclusive, matching the analysis. This correction has **not** yet been verified by a fresh LAMMPS run. Run in a separate clone to preserve the original thermal data.
+
+```bash
+lmp -in inputs/06_bulk_fe_thermal.lmp -log outputs/06_bulk_fe_thermal.log
+python analysis/06_thermal_analysis.py
+python analysis/06b_thermal_validation.py --strict
+python -m unittest discover -s tests -v
+```
+
+The validator checks the 501 recorded rows and discards the initial production boundary, leaving 500 samples per temperature. It checks volume/lattice and energy identities, compares first and second halves, estimates autocorrelation-based effective sample size and evaluates block SEM at 1, 2.5, 5 and 10 ps. The thresholds (ESS below 50, half-shift above 2.5 estimated standard errors, 10/5 ps SEM ratio outside 2/3–1.5) are exploratory diagnostics, not proof of equilibrium or formal significance tests. RDF validation requires five complete 400-bin blocks, a common radial grid, finite nonnegative values and monotonic coordination. Strict mode exits nonzero for incomplete evidence.
+
+Baseline evidence from the saved data: all ten temperature series have the expected samples and consistent quantities; 7 of 80 property series flag block-size sensitivity; no series crosses the ESS or half-shift thresholds. All ten RDF outputs are absent. See [validation summary](../outputs/06_validation/validation_summary.json), [statistics](../outputs/06_validation/thermal_statistical_diagnostics.csv) and [RDF status](../outputs/06_validation/rdf_validation.csv).
+
+To establish stronger convergence, repeat with independent velocity seeds; extend equilibration and production and compare means and uncertainty across runs. For longer trajectories adapt the validator's baseline cadence/expected steps explicitly rather than treating the original 50 ps checks as universal. Compare results for larger supercells as appropriate. Thermal expansion derivative uncertainty and literature benchmarks remain separate tasks. A passing baseline diagnostic alone is not publication-grade thermodynamic validation.
 
 ## Data retention
 
